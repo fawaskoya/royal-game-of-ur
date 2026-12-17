@@ -40,6 +40,7 @@ export function LeaderboardPanel({ open, onClose }: { open: boolean; onClose(): 
     <Modal
       open={open}
       title="Leaderboard"
+      scrollBody
       onClose={onClose}
       actions={
         <button className="btn rounded-lg px-4 py-2 text-sm" onClick={onClose}>
@@ -59,52 +60,50 @@ export function LeaderboardPanel({ open, onClose }: { open: boolean; onClose(): 
         </p>
       ) : null}
       {rows !== null && rows.length > 0 ? (
-        <div className="-mx-1 overflow-x-auto">
-          <table className="w-full min-w-[18rem] border-collapse text-sm">
-            <thead>
-              <tr className="text-left text-[10px] uppercase tracking-wider text-[var(--ink-dim)]">
-                <th className="px-1.5 py-1 font-normal">#</th>
-                <th className="px-1.5 py-1 font-normal">Player</th>
-                <th className="px-1.5 py-1 text-right font-normal">Elo</th>
-                <th className="px-1.5 py-1 text-right font-normal">W–L</th>
-                <th className="hidden px-1.5 py-1 text-right font-normal sm:table-cell">Win%</th>
-                <th className="hidden px-1.5 py-1 text-right font-normal sm:table-cell">Active</th>
+        <table className="w-full border-separate border-spacing-0 text-sm">
+          <thead className="sticky top-0 bg-[var(--bg-raised)]">
+            <tr className="text-left text-[10px] uppercase tracking-wider text-[var(--ink-dim)]">
+              <th className="px-1.5 py-1 font-normal">#</th>
+              <th className="px-1.5 py-1 font-normal">Player</th>
+              <th className="px-1.5 py-1 text-right font-normal">Elo</th>
+              <th className="px-1.5 py-1 text-right font-normal">W–L</th>
+              <th className="hidden px-1.5 py-1 text-right font-normal sm:table-cell">Win%</th>
+              <th className="hidden px-1.5 py-1 text-right font-normal sm:table-cell">Active</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={`${row.handle}-${row.rank}`}
+                className={row.isMe ? "bg-[var(--gold-faint)] ring-1 ring-inset ring-[var(--gold-soft)]" : ""}
+              >
+                <td className="px-1.5 py-1.5 font-mono text-xs text-[var(--ink-dim)]">{row.rank}</td>
+                <td className={["max-w-[8rem] truncate px-1.5 py-1.5", row.isMe ? "text-[var(--gold)]" : ""].join(" ")}>
+                  {row.handle}
+                  {row.isMe ? " · you" : ""}
+                </td>
+                <td className="px-1.5 py-1.5 text-right font-display text-base text-[var(--gold)]">{row.rating}</td>
+                <td className="px-1.5 py-1.5 text-right tabular-nums text-xs text-[var(--ink-dim)]">
+                  {row.wins + row.losses > 0 ? (
+                    <>
+                      <span className="text-[var(--ink)]">{row.wins}</span>
+                      <span className="mx-0.5 opacity-50">–</span>
+                      <span>{row.losses}</span>
+                    </>
+                  ) : (
+                    <span title="Games before win tracking">{row.games}g</span>
+                  )}
+                </td>
+                <td className="hidden px-1.5 py-1.5 text-right text-xs text-[var(--ink-dim)] sm:table-cell">
+                  {row.winRate != null ? `${Math.round(row.winRate * 100)}%` : "—"}
+                </td>
+                <td className="hidden px-1.5 py-1.5 text-right text-xs text-[var(--ink-dim)] sm:table-cell">
+                  {timeAgo(row.updatedAt)}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={`${row.handle}-${row.rank}`}
-                  className={row.isMe ? "bg-[var(--gold-faint)] ring-1 ring-inset ring-[var(--gold-soft)]" : ""}
-                >
-                  <td className="px-1.5 py-1.5 font-mono text-xs text-[var(--ink-dim)]">{row.rank}</td>
-                  <td className={["max-w-[8rem] truncate px-1.5 py-1.5", row.isMe ? "text-[var(--gold)]" : ""].join(" ")}>
-                    {row.handle}
-                    {row.isMe ? " · you" : ""}
-                  </td>
-                  <td className="px-1.5 py-1.5 text-right font-display text-base text-[var(--gold)]">{row.rating}</td>
-                  <td className="px-1.5 py-1.5 text-right tabular-nums text-xs text-[var(--ink-dim)]">
-                    {row.wins + row.losses > 0 ? (
-                      <>
-                        <span className="text-[var(--ink)]">{row.wins}</span>
-                        <span className="mx-0.5 opacity-50">–</span>
-                        <span>{row.losses}</span>
-                      </>
-                    ) : (
-                      <span title="Games before win tracking">{row.games}g</span>
-                    )}
-                  </td>
-                  <td className="hidden px-1.5 py-1.5 text-right text-xs text-[var(--ink-dim)] sm:table-cell">
-                    {row.winRate != null ? `${Math.round(row.winRate * 100)}%` : "—"}
-                  </td>
-                  <td className="hidden px-1.5 py-1.5 text-right text-xs text-[var(--ink-dim)] sm:table-cell">
-                    {timeAgo(row.updatedAt)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       ) : null}
       <p className="mt-3 text-xs text-[var(--ink-dim)]">
         Casual Elo from finished online games (matchmaking & private rooms). Server rolls dice and
