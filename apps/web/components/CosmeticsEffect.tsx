@@ -17,6 +17,8 @@
  * profile (fire-and-forget; no-op offline) since flair is the one cosmetic
  * other players see.
  */
+import { useFreeMonth } from "@/lib/cosmetics/useFreeMonth";
+import { ALL_PAID_SKUS } from "@/lib/cosmetics/catalog";
 import { useEffect } from "react";
 import {
   DEFAULT_LOADOUT,
@@ -41,6 +43,7 @@ const SLOT_FOR_CATEGORY: Record<CosmeticCategory, keyof CosmeticLoadout> = {
 };
 
 export function CosmeticsEffect() {
+  const promo = useFreeMonth();
   useEffect(() => {
     let serverOwned: SkuId[] = [];
     let lastSharedFlair: string | null = null;
@@ -48,7 +51,7 @@ export function CosmeticsEffect() {
 
     const apply = () => {
       const state = loadCosmetics();
-      const owned = new Set<SkuId>([...FREE_GRANTS, ...state.devGrants, ...serverOwned]);
+      const owned = new Set<SkuId>([...FREE_GRANTS, ...state.devGrants, ...serverOwned, ...(promo ? ALL_PAID_SKUS : [])]);
       const resolved = resolveLoadout(state.loadout, owned);
 
       const root = document.documentElement;
@@ -62,7 +65,7 @@ export function CosmeticsEffect() {
       }
 
       // Share flair once per distinct value; harmless no-op offline.
-      const share = resolved.flair === "flair.none" ? null : resolved.flair;
+      const share = resolved.flair === "flair.none" || (promo && !serverOwned.includes(resolved.flair)) ? null : resolved.flair;
       if (share !== lastSharedFlair) {
         lastSharedFlair = share;
         void saveSharedFlair(share);
@@ -118,7 +121,7 @@ export function CosmeticsEffect() {
       stopWaiting();
       sub?.data.subscription.unsubscribe();
     };
-  }, []);
+  }, [promo]);
 
   return null;
 }

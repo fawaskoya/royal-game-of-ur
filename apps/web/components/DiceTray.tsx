@@ -24,26 +24,27 @@ export function DieGradients() {
     <svg width="0" height="0" aria-hidden className="absolute">
       <defs>
         <linearGradient id="dieFaceLight" x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0%" stopColor="#f6eed8" />
-          <stop offset="100%" stopColor="#cdbb90" />
+          <stop offset="0%" stopColor="#fffef2" />
+          <stop offset="100%" stopColor="#e8bc81" />
         </linearGradient>
         <linearGradient id="dieFaceDark" x1="1" y1="0" x2="0.4" y2="1">
-          <stop offset="0%" stopColor="#e2d1a5" />
-          <stop offset="100%" stopColor="#a4926a" />
+          <stop offset="0%" stopColor="#ffefd2" />
+          <stop offset="100%" stopColor="#c98844" />
         </linearGradient>
       </defs>
     </svg>
   );
 }
 
-/** A simple two-face pyramid silhouette — a tasteful, legible stand-in for a
- * tetrahedral die (true 3D pip layout isn't worth the complexity at this size). */
 function DieFace({ value }: { value: 0 | 1 | null }) {
   return (
     <svg viewBox="0 0 40 40" className="h-full w-full drop-shadow-sm">
-      <polygon points="20,4 6,36 20,36" fill="var(--die-face, url(#dieFaceLight))" stroke="var(--die-edge)" strokeWidth="1.4" strokeLinejoin="round" />
-      <polygon points="20,4 34,36 20,36" fill="var(--die-face, url(#dieFaceDark))" stroke="var(--die-edge)" strokeWidth="1.4" strokeLinejoin="round" />
-      {value === 1 ? <circle cx="20" cy="26" r="2.8" fill="var(--die-pip)" /> : null}
+      <g strokeLinejoin="round" strokeWidth=".65" stroke="#ffdfa6">
+        <polygon points="20,2 1,36 20,25" fill="var(--die-face,url(#dieFaceLight))" />
+        <polygon points="20,2 39,36 20,25" fill="var(--die-face,url(#dieFaceDark))" />
+        <polygon points="1,36 20,25 39,36" fill="var(--die-edge,#b97734)" />
+      </g>
+      {value === 1 && <circle cx="20" cy="25" r="3.45" fill="var(--die-pip)" stroke="#ffedc3" strokeWidth=".65" />}
     </svg>
   );
 }
@@ -54,10 +55,14 @@ export function Die({ value, dim, index, speed }: { value: 0 | 1; dim: boolean; 
     <motion.div
       // The result is already decided by the engine — the tumble is pure
       // presentation. Reduced motion (MotionConfig user) renders it instantly.
-      initial={{ rotate: 0, scale: 0.55, opacity: 0 }}
-      animate={{ rotate: cfg.rotate, scale: 1, opacity: 1 }}
+      initial={
+        speed === "instant"
+          ? false
+          : { rotate: 0, rotateX: -240, rotateY: index % 2 ? 130 : -130, y: -14, scale: 0.55, opacity: 0 }
+      }
+      animate={{ rotateX: 0, rotateY: 0, y: 0, rotate: cfg.rotate, scale: 1, opacity: 1 }}
       transition={{ delay: index * cfg.delayStep, type: "spring", stiffness: cfg.stiffness, damping: cfg.damping }}
-      className={["die h-8 w-8 sm:h-9 sm:w-9", dim ? "opacity-45" : ""].join(" ")}
+      className={["die h-8 w-8 sm:h-9 sm:w-9", dim ? "opacity-90" : ""].join(" ")}
       aria-hidden
     >
       <DieFace value={value} />
@@ -132,7 +137,8 @@ export function DiceTray({
   let emphasis = false;
   if (rolling) status = "Rolling…";
   else if (state.winner !== null) status = `${state.winner === 0 ? "Light" : "Dark"} wins`;
-  else if (passed) status = passed.reason === "rolled-zero" ? "Rolled zero — turn passes" : "No legal moves — turn passes";
+  else if (passed)
+    status = passed.reason === "rolled-zero" ? "Rolled zero — turn passes" : "No legal moves — turn passes";
   else if (lastMove?.extraTurn) {
     status = `Rosette! ${currentName} rolls again`;
     emphasis = true;
@@ -211,7 +217,7 @@ export function DiceTray({
             onClick={onRoll}
             aria-keyshortcuts="r"
           >
-            Roll
+            Roll<span className="dice-label"> dice</span>
           </button>
           {extraActions}
         </div>

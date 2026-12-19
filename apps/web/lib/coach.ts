@@ -11,12 +11,12 @@ export const COACH_MOVES = 3;
 export const COACH_MAX_GAMES = 3;
 
 export const TIP: Record<HintTag, string> = {
-  capture: "capture! Landing on an opponent in the middle lane sends them back to start",
-  rosette: "land on the rosette for a free extra roll",
-  finish: "bear this piece off — it's home",
-  enter: "bring a new piece onto the board — more pieces, more choices",
-  "to-safety": "the central rosette is safe: nobody can capture you there",
-  "escapes-danger": "step out of range — the piece behind you could capture it",
+  capture: "Send their piece back to the start.",
+  rosette: "Land on a rosette to roll again.",
+  finish: "Move this piece home.",
+  enter: "Bring a new piece into play.",
+  "to-safety": "The middle rosette protects you.",
+  "escapes-danger": "Move out of capture range.",
   risky: "a risky square, but worth it here",
 };
 

@@ -23,7 +23,7 @@ export function TutorialView({ onExit }: { onExit(): void }) {
   const heardLen = useRef(0);
 
   const entryMove = tutorial.allowedMoves.find((m) => m.from === 0) ?? null;
-  const useRail = layout === "vertical" && isTouch;
+  const useRail = layout === "vertical";
 
   // Sound: same rules as GameView (tutorial never used the live tail before).
   useEffect(() => {
@@ -97,6 +97,7 @@ export function TutorialView({ onExit }: { onExit(): void }) {
             </button>
           </div>
         </header>
+        <progress className="h-1 w-full shrink-0 accent-[var(--gold)]" aria-label="Lesson progress" value={tutorial.stepIndex+1} max={tutorial.stepCount}/>
 
         <LayoutGroup>
           <div className="game-grid min-h-0 flex-1" data-layout={layout}>

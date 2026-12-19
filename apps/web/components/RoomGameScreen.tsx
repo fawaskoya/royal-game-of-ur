@@ -85,7 +85,7 @@ export function RoomGameScreen({
   const state = room.state!;
 
   const entryMove = useMemo(() => room.legal.find((m) => m.from === 0) ?? null, [room.legal]);
-  const useRail = layout === "vertical" && isTouch;
+  const useRail = layout === "vertical";
   const coach = useCoach(state, room.mySeat, settings.coach && room.canMove);
 
   // One source of truth for "the game is over": a board finish OR a

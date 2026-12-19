@@ -1,16 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import "./museum.css";
+import "./inlay.css";
+import "./interface.css";
 import { ThemeEffect } from "@/components/ThemeEffect";
 import { CosmeticsEffect } from "@/components/CosmeticsEffect";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { JsonLd, ORGANIZATION_ID, WEBSITE_ID } from "@/lib/site/jsonld";
 import { SITE_NAME, SITE_URL } from "@/lib/site/meta";
 
-const SITE_TITLE = "Royal Game of Ur — Play the World's Oldest Board Game Online";
+const SITE_TITLE = "Royal Game of Ur Online – Play Free vs AI or a Friend";
 // ~155 characters: what Google shows before truncating.
 const SITE_DESCRIPTION =
-  "Play the Royal Game of Ur free in your browser — the 4,500-year-old board game, with Irving Finkel's rules. Play the AI, a friend, or online. No ads.";
+  "Play the Royal Game of Ur online for free. Challenge a friend, try six AI levels or learn Irving Finkel’s rules in a two-minute tutorial. No ads or download.";
 
 // Search-console ownership tags, set per environment (no code change needed).
 const verification: Metadata["verification"] = {
@@ -23,17 +26,6 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: "%s · Royal Game of Ur" },
   description: SITE_DESCRIPTION,
   applicationName: "Royal Game of Ur",
-  keywords: [
-    "Royal Game of Ur",
-    "Game of Ur online",
-    "ancient board game",
-    "Mesopotamian board game",
-    "Irving Finkel rules",
-    "British Museum board game",
-    "oldest board game in the world",
-    "play board game online free",
-    "Ur board game rules",
-  ],
   category: "Games",
   authors: [{ name: "Royal Game of Ur" }],
   manifest: "/manifest.webmanifest",

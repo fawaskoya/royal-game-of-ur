@@ -5,12 +5,7 @@ import { RejoinCard } from "./RejoinCard";
 import { useLocalRoom } from "@/lib/multiplayer/useLocalRoom";
 import { useOnlineRoom } from "@/lib/multiplayer/useOnlineRoom";
 import { isOnlineConfigured } from "@/lib/multiplayer/supabaseClient";
-import {
-  fetchIdentity,
-  saveHandle,
-  HANDLE_MAX,
-  type OnlineIdentity,
-} from "@/lib/multiplayer/onlineIdentity";
+import { fetchIdentity, saveHandle, HANDLE_MAX, type OnlineIdentity } from "@/lib/multiplayer/onlineIdentity";
 import { RoomGameScreen } from "./RoomGameScreen";
 import { OwnFlair } from "./Flair";
 
@@ -64,6 +59,7 @@ function Lobby({
   identity?: OnlineIdentity | null;
   onIdentityChange?: (next: OnlineIdentity) => void;
 }) {
+  const [invite, setInvite] = useState("");
   const leaveAndExit = () => {
     room.leave();
     onExit();
@@ -124,6 +120,27 @@ function Lobby({
             <>
               <div className="text-sm text-[var(--ink-dim)]">Share this code with your opponent:</div>
               <div className="font-display gold-text text-5xl tracking-[0.35em]">{room.code}</div>
+              {onIdentityChange && (
+                <div className="mt-4 grid gap-2">
+                  <button
+                    className="btn rounded-lg p-2"
+                    onClick={async () => {
+                      const url = location.origin + "/#room=" + room.code;
+                      try {
+                        await navigator.clipboard.writeText(url);
+                        setInvite("Invite link copied");
+                      } catch {
+                        setInvite(url);
+                      }
+                    }}
+                  >
+                    Copy invite link
+                  </button>
+                  <span role="status" className="select-all break-all text-sm">
+                    {invite}
+                  </span>
+                </div>
+              )}
               <div className="text-xs text-[var(--ink-dim)]">{waitingCopy}</div>
             </>
           ) : (
@@ -161,7 +178,12 @@ function Lobby({
 
 function OnlineFlow({ onExit, onSwitchWire }: { onExit(): void; onSwitchWire(): void }) {
   const room = useOnlineRoom();
-  const [joinCode, setJoinCode] = useState("");
+  const [joinCode, setJoinCode] = useState(() =>
+    typeof window === "undefined" ? "" : (location.hash.match(/^#room=([A-Z]{4})$/i)?.[1]?.toUpperCase() ?? ""),
+  );
+  useEffect(() => {
+    if (/^#room=[A-Z]{4}$/i.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  }, []);
   const [identity, setIdentity] = useState<OnlineIdentity | null>(null);
   const [winNote, setWinNote] = useState<string | null>(null);
   const preRatingRef = useRef<number | null>(null);
@@ -212,9 +234,7 @@ function OnlineFlow({ onExit, onSwitchWire }: { onExit(): void; onSwitchWire(): 
 
   if (room.phase === "playing" && room.state) {
     const subtitle =
-      room.handles[0] || room.handles[1]
-        ? `${room.handles[0] ?? "Light"} vs ${room.handles[1] ?? "Dark"}`
-        : null;
+      room.handles[0] || room.handles[1] ? `${room.handles[0] ?? "Light"} vs ${room.handles[1] ?? "Dark"}` : null;
     return (
       <RoomGameScreen
         room={room}
@@ -243,8 +263,8 @@ function OnlineFlow({ onExit, onSwitchWire }: { onExit(): void; onSwitchWire(): 
       heading="Private room"
       blurb={
         <>
-          Invite a friend with a 4-letter code. The server throws the dice and checks every move —
-          nobody can cheat, not even the host. For strangers worldwide, use <strong>Find a match</strong> on the menu.
+          Invite a friend with a 4-letter code. The server throws the dice and checks every move — nobody can cheat, not
+          even the host. For strangers worldwide, use <strong>Find a match</strong> on the menu.
         </>
       }
       hostLabel="Create a private room"

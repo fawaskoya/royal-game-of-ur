@@ -208,3 +208,9 @@ three days later. If cohorts and funnels become the question, PostHog's free
 tier can run alongside — and the wiring is already shaped for it. Every event
 in the app passes through the single `emit()` function, so a second sink is a
 change to one function body, not a re-wiring of the app.
+
+## Board selection · December 2026
+
+The `table_select` event carries the board ID in `table` (treasury, classic, moon, lion or kingdom) and a boolean `preview` for locked choices. A selection is a click, including a repeat selection. It does not indicate a purchase or a completed match. Room links, player names and moves are excluded.
+
+The development menu includes **Local test events**. Click its counter button to refresh session-only counts by event name. Counts live in sessionStorage for the current tab. This diagnostic does not measure production visitors. Check dashboard support for custom events before using them in reporting.

@@ -78,6 +78,7 @@ export type AnalyticsEvent =
   | { name: "donate_click"; props: { source: DonateSource } }
   | { name: "room_created"; props?: undefined }
   | { name: "room_joined"; props?: undefined }
+  | { name: "table_select"; props: { table: string; preview: boolean } }
   | { name: "tutorial_complete"; props?: undefined };
 
 /**
@@ -85,8 +86,7 @@ export type AnalyticsEvent =
  * On outside production by default; `NEXT_PUBLIC_DEBUG_ANALYTICS=1` forces
  * it on anywhere (useful against a preview deploy).
  */
-export const DEBUG_ANALYTICS =
-  process.env.NEXT_PUBLIC_DEBUG_ANALYTICS === "1" || process.env.NODE_ENV !== "production";
+export const DEBUG_ANALYTICS = process.env.NEXT_PUBLIC_DEBUG_ANALYTICS === "1" || process.env.NODE_ENV !== "production";
 
 /**
  * The one chokepoint. Every event passes through here, which is also what
@@ -96,6 +96,12 @@ export const DEBUG_ANALYTICS =
 function emit(event: AnalyticsEvent): void {
   try {
     if (typeof window === "undefined") return; // server render — track() would throw
+    if (process.env.NODE_ENV === "development") {
+      try {
+        const key = "ur:events:" + event.name;
+        sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key)) + 1));
+      } catch {}
+    }
     if (DEBUG_ANALYTICS) {
       // eslint-disable-next-line no-console
       console.debug("[analytics]", event.name, event.props ?? {});
@@ -208,6 +214,10 @@ export function trackGameComplete(props: {
       duration_bucket: durationBucket(props.durationMs),
     },
   });
+}
+
+export function trackTable(table: "treasury" | "classic" | "moon" | "lion" | "kingdom", preview: boolean) {
+  emit({ name: "table_select", props: { table, preview } });
 }
 
 export function trackStoreOpen(source: StoreSource): void {

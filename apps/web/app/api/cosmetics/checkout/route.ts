@@ -1,3 +1,4 @@
+import { freeMonth, OFFER } from "@/lib/cosmetics/promotion";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { UNLOCK_ALL_PRICE_USD } from "@/lib/cosmetics/catalog";
@@ -16,6 +17,7 @@ import { UNLOCK_ALL_PRICE_USD } from "@/lib/cosmetics/catalog";
  * SUPABASE_SECRET_KEY (profile validation + row upsert).
  */
 export async function POST(req: Request) {
+  if (freeMonth()) return NextResponse.json({ error: OFFER }, { status: 409 });
   const secret = process.env.DODO_PAYMENTS_API_KEY?.trim();
   const productId = process.env.DODO_COSMETICS_PRODUCT_ID?.trim();
   if (!secret || !productId) {

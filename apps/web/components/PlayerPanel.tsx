@@ -10,6 +10,7 @@ export interface PlayerPanelProps {
   state: GameState;
   player: PlayerId;
   controller: Controller;
+  seatLabel?: string;
   active: boolean;
   /** The entry move for this player, if one is currently legal and playable. */
   entryMove: Move | null;
@@ -26,6 +27,7 @@ export function PlayerPanel({
   state,
   player,
   controller,
+  seatLabel,
   active,
   entryMove,
   canAct,
@@ -59,14 +61,12 @@ export function PlayerPanel({
             : "border-transparent bg-[var(--bg-raised)]/40",
         ].join(" ")}
       >
-        <div className="flex flex-col items-center gap-0.5 text-center">
-          <PieceDisc player={player} small />
-          <span className="font-display text-[11px] leading-none">{name}</span>
-          <span className="chip scale-90 text-[9px]">{controller === "human" ? "You" : controller}</span>
-          {active ? <span className="text-[9px] text-[var(--gold)]">play</span> : null}
+        <div className="seat-name" title={controller}>
+          {seatLabel ?? name}
         </div>
-
         <button
+          data-count={poolPieces.length}
+          style={{ "--n": poolPieces.length } as React.CSSProperties}
           type="button"
           className={[
             "piece-pool flex max-h-[45%] min-h-0 flex-col flex-wrap items-center justify-center gap-0.5 overflow-y-auto rounded-lg px-0.5 py-1",
@@ -80,8 +80,9 @@ export function PlayerPanel({
               : `${name} start pool: ${poolPieces.length} pieces waiting`
           }
         >
-          {poolPieces.map((piece) => (
+          {poolPieces.map((piece, i) => (
             <motion.div
+              style={{ "--i": i } as React.CSSProperties}
               key={piece}
               layoutId={`piece-${player}-${piece}`}
               layout
@@ -90,21 +91,16 @@ export function PlayerPanel({
               <PieceDisc player={player} small movable={entryPlayable} />
             </motion.div>
           ))}
-          {poolPieces.length === 0 ? (
-            <span className="px-0.5 text-[9px] text-[var(--ink-dim)]">—</span>
-          ) : null}
+          {poolPieces.length === 0 ? <span className="px-0.5 text-[9px] text-[var(--ink-dim)]">—</span> : null}
         </button>
 
-        <div className="flex flex-col items-center gap-0.5 text-center">
-          <div aria-label={`${name} has borne off ${home} of ${state.ruleset.piecesPerPlayer}`}>
-            <span className="font-display text-sm leading-none text-[var(--gold)]">{home}</span>
-            <span className="block text-[8px] uppercase tracking-wider text-[var(--ink-dim)]">
-              /{state.ruleset.piecesPerPlayer}
-            </span>
-          </div>
-          <span className="text-[9px] text-[var(--ink-dim)]" title="On board">
-            {onBoard}·⚔{captures}
-          </span>
+        <div
+          className="home-score"
+          aria-label={`${name} has borne off ${home} of ${state.ruleset.piecesPerPlayer}`}
+          title={`${onBoard} on board · ${captures} captures`}
+        >
+          {home}/{state.ruleset.piecesPerPlayer}
+          <span> home</span>
         </div>
       </div>
     );
@@ -124,7 +120,7 @@ export function PlayerPanel({
           <PieceDisc player={player} small />
           <div className="flex items-baseline gap-2">
             <span className="font-display text-sm sm:text-base">{name}</span>
-            <span className="chip">{controller === "human" ? "Human" : controller}</span>
+            <span className="chip">{seatLabel ?? (controller === "human" ? "Human" : controller)}</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -166,9 +162,7 @@ export function PlayerPanel({
               <PieceDisc player={player} small movable={entryPlayable} />
             </motion.div>
           ))}
-          {poolPieces.length === 0 ? (
-            <span className="px-1 text-xs text-[var(--ink-dim)]">pool empty</span>
-          ) : null}
+          {poolPieces.length === 0 ? <span className="px-1 text-xs text-[var(--ink-dim)]">pool empty</span> : null}
         </button>
 
         <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-dim)]">

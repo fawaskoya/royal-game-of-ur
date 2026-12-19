@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GameApp } from "@/components/GameApp";
 import { HomeContent } from "@/components/site/HomeContent";
-import { JsonLd, ORGANIZATION_ID } from "@/lib/site/jsonld";
+import { JsonLd, ORGANIZATION_ID, WEBSITE_ID } from "@/lib/site/jsonld";
 import { SITE_URL } from "@/lib/site/meta";
 
 export const metadata: Metadata = {
@@ -10,7 +10,11 @@ export const metadata: Metadata = {
 
 const VIDEO_GAME = {
   "@context": "https://schema.org",
-  "@type": "VideoGame",
+  "@type": ["VideoGame", "WebApplication"],
+  "@id": SITE_URL + "/#game",
+  isPartOf: { "@id": WEBSITE_ID },
+  browserRequirements: "Requires JavaScript",
+  gameTip: { "@type": "CreativeWork", name: "Royal Game of Ur strategy", url: SITE_URL + "/strategy" },
   name: "Royal Game of Ur",
   alternateName: ["Game of Ur", "Game of Twenty Squares"],
   description:
@@ -22,7 +26,7 @@ const VIDEO_GAME = {
   gamePlatform: ["Web browser"],
   applicationCategory: "GameApplication",
   operatingSystem: "Any (web browser)",
-  playMode: ["SinglePlayer", "MultiPlayer"],
+  playMode: ["https://schema.org/SinglePlayer", "https://schema.org/MultiPlayer"],
   numberOfPlayers: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2 },
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
@@ -33,6 +37,7 @@ export default function Home() {
   return (
     <>
       <JsonLd data={VIDEO_GAME} />
+      <link rel="preload" as="image" href="/tables/treasury.webp" fetchPriority="high" />
       <GameApp />
       <HomeContent />
     </>

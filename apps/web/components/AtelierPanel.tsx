@@ -1,5 +1,7 @@
 "use client";
 
+import { useFreeMonth } from "@/lib/cosmetics/useFreeMonth";
+import { OFFER } from "@/lib/cosmetics/promotion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GameSession, createRng, type GameState } from "@ur/engine";
 import {
@@ -291,7 +293,8 @@ export function AtelierPanel({ open, onClose }: { open: boolean; onClose(): void
     return () => window.removeEventListener("ur:cosmetics-changed", resync);
   }, []);
 
-  const owned = useMemo(() => new Set<SkuId>([...FREE_GRANTS, ...devGrants, ...serverOwned]), [devGrants, serverOwned]);
+  const promo = useFreeMonth();
+  const owned = useMemo(() => new Set<SkuId>([...FREE_GRANTS, ...devGrants, ...serverOwned, ...(promo ? ALL_PAID_SKUS : [])]), [devGrants, serverOwned, promo]);
   // Fail-closed per category, same as any other consumer of the stored loadout.
   const resolved = useMemo(() => resolveLoadout(loadout, owned), [loadout, owned]);
 
@@ -460,6 +463,7 @@ export function AtelierPanel({ open, onClose }: { open: boolean; onClose(): void
     >
       {open ? <LivePreview flair={previewFlair} /> : null}
 
+      {promo && <p className="mt-3 text-sm text-[var(--gold)]">{OFFER}</p>}
       {!allUnlocked && accountStep === null ? (
         <div className="card card--gilded mt-3 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
           <div className="min-w-0">
@@ -478,7 +482,7 @@ export function AtelierPanel({ open, onClose }: { open: boolean; onClose(): void
         </div>
       ) : null}
 
-      {allUnlocked && isGuest && accountStep === null ? (
+      {!promo && allUnlocked && isGuest && accountStep === null ? (
         <div className="card card--gilded mt-3 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
           <div className="min-w-0">
             <div className="font-display text-sm text-[var(--gold)]">Secure your unlocks</div>

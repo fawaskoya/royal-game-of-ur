@@ -104,7 +104,7 @@ export function ReplayViewer({
     // Deliberately unanimated: a full-screen opaque view that fades can get
     // stuck mid-fade if the tab is backgrounded while mounting.
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)]"
+      className="game-screen replay-screen fixed inset-0 z-50 flex flex-col bg-[var(--bg)]"
       role="dialog"
       aria-modal="true"
       aria-label="Replay viewer"
@@ -156,7 +156,7 @@ export function ReplayViewer({
           <PlayerPanel
             state={state}
             player={1}
-            controller="human"
+            controller="human" variant="rail" seatLabel="Replay"
             active={state.winner === null && state.current === 1}
             entryMove={null}
             canAct={false}
@@ -204,7 +204,7 @@ export function ReplayViewer({
           <PlayerPanel
             state={state}
             player={0}
-            controller="human"
+            controller="human" variant="rail" seatLabel="Replay"
             active={state.winner === null && state.current === 0}
             entryMove={null}
             canAct={false}

@@ -30,7 +30,7 @@ interface PieceWalk {
 function RosetteGlyph() {
   const petals = Array.from({ length: 8 }, (_, i) => i * 45);
   return (
-    <svg viewBox="0 0 40 40" className="h-3/5 w-3/5 opacity-70" aria-hidden>
+    <svg data-flower="" viewBox="0 0 40 40" className="h-3/5 w-3/5 opacity-70" aria-hidden>
       {petals.map((angle) => (
         <ellipse
           key={angle}
@@ -49,15 +49,7 @@ function RosetteGlyph() {
   );
 }
 
-export function PieceDisc({
-  player,
-  movable,
-  small,
-}: {
-  player: PlayerId;
-  movable?: boolean;
-  small?: boolean;
-}) {
+export function PieceDisc({ player, movable, small }: { player: PlayerId; movable?: boolean; small?: boolean }) {
   return (
     <div
       className={[
@@ -71,7 +63,10 @@ export function PieceDisc({
       {player === 0 ? (
         <div className="h-[22%] w-[22%] rounded-full" style={{ background: "var(--light-piece-edge)" }} />
       ) : (
-        <div className="h-[38%] w-[38%] rounded-full border-[1.5px]" style={{ borderColor: "var(--dark-piece-edge)" }} />
+        <div
+          className="h-[38%] w-[38%] rounded-full border-[1.5px]"
+          style={{ borderColor: "var(--dark-piece-edge)" }}
+        />
       )}
     </div>
   );
@@ -97,7 +92,15 @@ export interface BoardProps {
  * only the capturer's grid position updates (smooth move) and the captured
  * piece's layoutId flies to the pool in PlayerPanel.
  */
-export function Board({ state, legal, canAct, onMove, orientation = "horizontal", hintMove, routeFor = null }: BoardProps) {
+export function Board({
+  state,
+  legal,
+  canAct,
+  onMove,
+  orientation = "horizontal",
+  hintMove,
+  routeFor = null,
+}: BoardProps) {
   const layout = useMemo(() => getLayout(state.ruleset), [state.ruleset]);
   const occ = useMemo(() => occupancy(state), [state]);
   const [hovered, setHovered] = useState<Move | null>(null);
@@ -243,6 +246,9 @@ export function Board({ state, legal, canAct, onMove, orientation = "horizontal"
     return keys;
   }, [state.history, layout]);
 
+  const lastAction = state.history.at(-1);
+  const captureKey =
+    lastAction?.type === "move" && lastAction.capture ? layout.keyAt(lastAction.player, lastAction.to) : null;
   const hintPieceKey = hintMove && hintMove.from > 0 ? layout.keyAt(hintMove.player, hintMove.from) : null;
 
   // On-board pieces as a flat list (stable identity per player/piece index).
@@ -284,6 +290,7 @@ export function Board({ state, legal, canAct, onMove, orientation = "horizontal"
 
   return (
     <div
+      data-axis={orientation}
       className="board-frame board-frame--fit relative rounded-2xl p-2 sm:p-3"
       style={
         {
@@ -294,11 +301,7 @@ export function Board({ state, legal, canAct, onMove, orientation = "horizontal"
       }
     >
       {/* Tile layer — squares only, never hosts pieces */}
-      <div
-        className={gridClass}
-        role="grid"
-        aria-label="Royal Game of Ur board"
-      >
+      <div className={gridClass} role="grid" aria-label="Royal Game of Ur board">
         {layout.cells.map((info) => {
           const occupant = occ.get(info.key);
           const target = targets.get(info.key);
@@ -320,6 +323,7 @@ export function Board({ state, legal, canAct, onMove, orientation = "horizontal"
                 info.rosette ? "tile-rosette" : "",
                 target === "capture" ? "tile-target-capture" : target === "plain" ? "tile-target" : "",
                 !target && lastMoveKeys.has(info.key) ? "tile-last" : "",
+                captureKey === info.key ? "tile-captured" : "",
                 crumbKeys.has(info.key) ? "tile-crumb" : "",
               ].join(" ")}
               style={place(info.cell.row, info.cell.col)}

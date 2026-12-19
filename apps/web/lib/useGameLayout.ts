@@ -35,7 +35,7 @@ function isLandscape(): boolean {
   return window.matchMedia("(orientation: landscape)").matches;
 }
 
-export function useGameLayout(): { layout: GameLayout; isTouch: boolean; toggle(): void } {
+export function useGameLayout(wideDesktop = false): { layout: GameLayout; isTouch: boolean; toggle(): void } {
   const [isTouch, setIsTouch] = useState(isTouchDevice);
   const [layout, setLayout] = useState<GameLayout>(() => {
     const fixed = forcedLayout() ?? pinnedLayout();
@@ -50,6 +50,16 @@ export function useGameLayout(): { layout: GameLayout; isTouch: boolean; toggle(
     touchQuery.addEventListener("change", onTouchChange);
     return () => touchQuery.removeEventListener("change", onTouchChange);
   }, []);
+
+  useEffect(() => {
+    if (isTouch) return;
+    const wide = window.matchMedia("(min-width: 850px) and (orientation: landscape)");
+    const apply = () =>
+      setLayout(forcedLayout() ?? pinnedLayout() ?? (wideDesktop && wide.matches ? "horizontal" : "vertical"));
+    apply();
+    wide.addEventListener("change", apply);
+    return () => wide.removeEventListener("change", apply);
+  }, [isTouch, wideDesktop]);
 
   // Auto mode on touch: follow the device's physical rotation live.
   useEffect(() => {

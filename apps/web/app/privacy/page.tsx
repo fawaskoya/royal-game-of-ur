@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         nothing about you to our servers. To work, the site saves the following in your browser&apos;s local storage:
       </p>
       <ul className={UL}>
-        <li>your settings (theme, board orientation, sound, hints and similar)</li>
+        <li>your settings (board collection, orientation, effects, music, ambience, hints and motion)</li>
         <li>your current unfinished game, so you can continue it</li>
         <li>your finished games and their replays, and your local statistics</li>
         <li>your tutorial progress, daily-challenge answers and which achievements you have seen</li>

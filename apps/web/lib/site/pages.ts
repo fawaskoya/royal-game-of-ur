@@ -6,6 +6,7 @@ export interface SiteLink {
 
 export const SITE_LINKS: readonly SiteLink[] = [
   { href: "/how-to-play", label: "How to play" },
+  { href: "/classroom", label: "Classroom" },
   { href: "/strategy", label: "Strategy" },
   { href: "/history", label: "History" },
   { href: "/printable-board", label: "Printable board" },

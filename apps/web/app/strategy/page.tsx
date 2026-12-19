@@ -1,3 +1,4 @@
+import {CaptureLab} from "@/components/site/CaptureLab";
 import Link from "next/link";
 import { SiteShell, H2, UL } from "@/components/site/SiteShell";
 import { pageMeta } from "@/lib/site/meta";
@@ -6,7 +7,7 @@ import { JsonLd, article, breadcrumb } from "@/lib/site/jsonld";
 const PATH = "/strategy";
 const TITLE = "Royal Game of Ur Strategy: Tips Backed by the Odds";
 const DESCRIPTION =
-  "Exact dice odds, capture risk by distance, and what 5,000 simulated games reveal about the first move, captures and comebacks in the Royal Game of Ur.";
+  "Calculate your chance of capture on the next roll. Compare dice odds and explore what 5,000 simulated Royal Game of Ur matches reveal about winning moves.";
 
 export const metadata = pageMeta(PATH, TITLE, DESCRIPTION, { ownImage: true });
 
@@ -37,8 +38,9 @@ export default function StrategyPage() {
       title="Royal Game of Ur Strategy"
       intro="The Royal Game of Ur is a dice game where your choices matter a great deal. Here is what the odds say, and what thousands of simulated games show about how games are won."
     >
-      <JsonLd data={article({ path: PATH, headline: TITLE, description: DESCRIPTION, datePublished: "2026-10-01", dateModified: "2026-10-01" })} />
+      <JsonLd data={article({ path: PATH, headline: TITLE, description: DESCRIPTION, datePublished: "2026-10-01", dateModified: "2026-12-19" })} />
       <JsonLd data={breadcrumb(PATH, "Strategy")} />
+      <CaptureLab/>
 
       <p>
         New to the game? Start with <Link className={link} href="/how-to-play">how to play</Link>. Every

@@ -1,0 +1,677 @@
+:root[data-exhibit="kingdom"] {
+  --north: url(/tables/kingdom-north.webp);
+  --south: url(/tables/kingdom-south.webp);
+  --west: url(/tables/kingdom-west.webp);
+  --east: url(/tables/kingdom-east.webp);
+  --bloom: url(/tables/kingdom-bloom.webp);
+  --stone: url(/tables/kingdom-stone.webp);
+  --black: url(/tables/kingdom-black.webp);
+  --white: url(/tables/kingdom-white.webp);
+}
+:root[data-exhibit="classic"] {
+  --north: url(/tables/classic-north.webp);
+  --south: url(/tables/classic-south.webp);
+  --west: url(/tables/classic-west.webp);
+  --east: url(/tables/classic-east.webp);
+  --plaque: url(/tables/classic-plaque.webp);
+  --bloom: url(/tables/classic-bloom.webp);
+  --stone: url(/tables/classic-stone.webp);
+  /* Draw the face, marker and rim from the same center at every disc size. */
+  --black:
+    radial-gradient(circle closest-side, transparent 31%, #87521c 32%, #ffdb83 35%, #d6993d 39%, #492905 41%, transparent 43%),
+    radial-gradient(circle closest-side, transparent 89%, #100b07 92%, #bc8a45 95%, #6a431f 99%, #38220c),
+    radial-gradient(ellipse at 37% 12%, #49443d, #242220 39%, #0c0c0c 79%);
+  --white:
+    radial-gradient(circle closest-side, #573110 13%, #8d5620 18%, #462405 20%, #fff7d6 22%, transparent 24%),
+    radial-gradient(circle closest-side, transparent 87%, #e9c790 92%, #a77639 96%, #6a411c),
+    radial-gradient(ellipse at 37% 16%, #fffef5, #fff1cf 46%, #dfbc81 93%);
+}
+:root[data-exhibit="moon"] {
+  --north: url(/tables/moon-north.webp);
+  --south: url(/tables/moon-south.webp);
+  --west: url(/tables/moon-west.webp);
+  --east: url(/tables/moon-east.webp);
+  --plaque: url(/tables/moon-plaque.webp);
+  --bloom: url(/tables/moon-bloom.webp);
+  --stone: url(/tables/moon-stone.webp);
+  --black: url(/tables/moon-black.webp);
+  --white: url(/tables/moon-white.webp);
+}
+:root[data-exhibit="lion"] {
+  --north: url(/tables/lion-north.webp);
+  --south: url(/tables/lion-south.webp);
+  --west: url(/tables/lion-west.webp);
+  --east: url(/tables/lion-east.webp);
+  --plaque: url(/tables/lion-plaque.webp);
+  --bloom: url(/tables/lion-bloom.webp);
+  --stone: url(/tables/lion-stone.webp);
+  --black: url(/tables/lion-black.webp);
+  --white: url(/tables/lion-white.webp);
+}
+:root {
+  --north: url(/tables/treasury-north.webp);
+  --south: url(/tables/treasury-south.webp);
+  --west: url(/tables/treasury-rim-west.webp);
+  --east: url(/tables/treasury-rim-east.webp);
+  --plaque: url(/tables/treasury-plaque.webp);
+  --bloom: url(/tables/treasury-bloom.webp);
+  --stone: url(/tables/treasury-stone.webp);
+  --black: url(/tables/treasury-black.webp);
+  --white: url(/tables/treasury-white.webp);
+}
+:root {
+  --edition: "Royal Treasury";
+  --glow: #f5942c;
+  --display: Georgia, "Times New Roman", serif;
+}
+:root[data-exhibit="kingdom"] {
+  --edition: "Kingdom of Ur";
+}
+:root[data-exhibit="classic"] {
+  --edition: "Classic Remastered";
+  --glow: #b4824b;
+}
+:root[data-exhibit="lion"] {
+  --edition: "Lion Gate";
+  --glow: #ef421d;
+}
+:root[data-exhibit="moon"] {
+  --edition: "Moon Garden";
+  --glow: #41ead4;
+}
+:root:not([data-board-skin]) .board-frame--fit {
+  --rim: min(3.1cqw, 8cqh);
+  --joint: min(0.44cqw, 1.1cqh);
+  --carving:
+    var(--north) center top/100% var(--rim) no-repeat, var(--south) center bottom/100% var(--rim) no-repeat,
+    var(--west) left center/var(--rim) calc(100% - 2 * var(--rim) + 1px) no-repeat,
+    var(--east) right center/var(--rim) calc(100% - 2 * var(--rim) + 1px) no-repeat,
+    var(--stone) center 68%/33.3333% 33% repeat, #170d08;
+  background: var(--carving);
+  padding: var(--rim);
+  border: 0;
+  border-radius: 10% / 5%;
+  box-shadow:
+    0 3px 1px #4a2409,
+    0 8px 7px #000b,
+    0 15px 26px #0009;
+}
+:root:not([data-board-skin]) .board-frame--fit[data-axis="vertical"] {
+  --ratio: 0.51;
+  --rim: min(3.85cqh, 7.65cqw);
+  --joint: min(0.45cqh, 0.92cqw);
+  aspect-ratio: var(--ratio);
+  height: min(100cqh, calc(100cqw / var(--ratio)));
+}
+@media (min-width: 651px) {
+  /* Fit the same square tile to three columns and eight rows, including the frame. */
+  :root:not([data-board-skin]) .match-table .board-frame--fit[data-axis="vertical"] {
+    --rim: min(3.1cqh, 7.4cqw);
+    --cell: min(
+      (100cqw - 2 * var(--rim) - 2 * var(--joint)) / 3,
+      (100cqh - 2 * var(--rim) - 7 * var(--joint)) / 8
+    );
+    aspect-ratio: auto;
+    width: calc(3 * var(--cell) + 2 * var(--joint) + 2 * var(--rim));
+    height: calc(8 * var(--cell) + 7 * var(--joint) + 2 * var(--rim));
+  }
+}
+:root:not([data-board-skin]) .board-frame--fit.board-frame::after,
+:root:not([data-board-skin]) .board-frame--fit[data-axis="vertical"]::before,
+:root:not([data-board-skin]) .board-frame--fit .tile::before,
+:root:not([data-board-skin]) .board-frame--fit [data-flower] {
+  display: none;
+}
+:root:not([data-board-skin]) .board-frame--fit[data-axis="horizontal"] {
+  background: none;
+  border-radius: 4% / 10%;
+}
+:root:not([data-board-skin]) .board-frame--fit[data-axis="horizontal"]::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 37.5%;
+  height: 266.66667%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  background: var(--carving);
+  border: 0;
+  border-radius: 10% / 4%;
+  opacity: 1;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+:root:not([data-board-skin]) .board-frame--fit > .absolute.inset-0 {
+  padding: var(--rim);
+}
+:root:not([data-board-skin]) .board-frame--fit .grid {
+  gap: var(--joint);
+}
+:root:not([data-board-skin]) .board-frame--fit .tile {
+  background: var(--plaque) center/100% 100%;
+  border: 0;
+  border-radius: 12%;
+}
+:root:not([data-board-skin]) .board-frame--fit .tile-rosette {
+  background-image: var(--bloom);
+}
+:root:not([data-board-skin]) .board-frame--fit .route-glyph {
+  width: 61%;
+  height: 61%;
+  --rosette-ink: #b16c18;
+  filter: drop-shadow(0 1px 0 #fff7ce);
+}
+:root:not([data-board-skin]) .route-glyph circle {
+  display: none;
+}
+:root:not([data-board-skin]) .route-glyph g {
+  opacity: 1;
+}
+:root:not([data-board-skin]) .route-glyph path {
+  stroke-width: 2.55;
+}
+:root:not([data-board-skin]) .route-glyph path:nth-child(odd) {
+  stroke: #492409;
+  stroke-width: 3.8;
+}
+:root:not([data-piece-skin]) :is(.game-screen, .board-frame--fit, .museum) .piece {
+  border: 0;
+  border-radius: 50%;
+  background: var(--white) center/100% 100%;
+  box-shadow:
+    0 3px 5px #0009,
+    0 6px 10px #230e0570;
+}
+:root:not([data-piece-skin]) :is(.game-screen, .board-frame--fit, .museum) .piece-dark {
+  background-image: var(--black);
+}
+:root:not([data-piece-skin]) :is(.game-screen, .board-frame--fit, .museum) .piece > div {
+  display: none;
+}
+.board-frame--fit button .piece {
+  height: 75%;
+  width: auto;
+  aspect-ratio: 1;
+  max-width: 83%;
+}
+.game-screen.match-table {
+  max-width: 1200px;
+  padding: 1.5dvh 2vw 2dvh;
+  gap: 1.4dvh;
+}
+.match-table .match-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  max-width: 1000px;
+  width: 100%;
+  margin: auto;
+  color: #ffe5a7;
+}
+.match-header > div {
+  justify-self: end;
+}
+.match-table .match-header h1 {
+  font: normal min(5dvh, 4.2vw) / 1.1 var(--display);
+  color: #ffda92;
+  text-align: center;
+  text-shadow: 0 2px 4px #000;
+}
+.match-header h1::after {
+  content: var(--edition);
+  display: block;
+  font-size: 0.39em;
+  text-transform: uppercase;
+  letter-spacing: 0.45em;
+  margin-top: 0.5em;
+  background:
+    linear-gradient(var(--brass), var(--brass)) left center/15% 1px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) right center/15% 1px no-repeat;
+}
+.match-table :is(.match-header, .dice-tray) .btn {
+  background: linear-gradient(#302b27eb, #0c0a09ef);
+  border: 1px solid #dcad63;
+  color: #ffebba;
+  box-shadow:
+    inset 0 1px 2px #fff9,
+    0 4px 7px #000a;
+  border-radius: 11px;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1;
+}
+.match-table .match-header .btn {
+  width: clamp(38px, 6.7dvh, 68px);
+  height: clamp(34px, 5dvh, 50px);
+  padding: 0;
+  font-size: clamp(22px, 3.8dvh, 36px);
+}
+.match-table .match-header div .btn:last-child {
+  font-size: clamp(13px, 2.3dvh, 22px);
+  letter-spacing: 0.08em;
+}
+.match-table .match-header .btn:disabled {
+  opacity: 0.75;
+}
+.match-table.game-screen .game-grid[data-layout="vertical"] {
+  grid-template-columns: minmax(0, 1fr) min(33dvh, 60%) minmax(0, 1fr);
+  gap: 1.6dvh min(1.6vw, 17px);
+}
+.match-table.game-screen .game-grid[data-layout="vertical"] :is(.ga-dark, .ga-light) {
+  height: 77%;
+  align-self: center;
+  max-width: 12dvh;
+}
+.match-table.game-screen .player-panel--rail {
+  border: 2px solid #e8b368;
+  border-radius: clamp(17px, 3.6dvh, 38px);
+  background: linear-gradient(120deg, #070811f5, var(--glass));
+  box-shadow:
+    inset 0 0 0 2px #532504,
+    inset 0 0 6px 1px #f9cb77,
+    0 3px 9px 3px #000a;
+  color: #ffebba;
+  text-shadow: 0 2px 3px #000;
+  font-family: var(--display);
+  justify-content: flex-start;
+  gap: 0;
+  padding: 2dvh 2px;
+}
+.match-table.game-screen .player-panel--active.player-panel--rail {
+  border-color: #fff8c6;
+  box-shadow:
+    0 0 4px 2px var(--glow),
+    0 0 16px 3px var(--glow),
+    inset 0 0 5px 2px var(--glow),
+    inset 0 0 22px #fa8c252b;
+}
+.seat-name {
+  font-size: min(28cqw, 5.7cqh);
+  line-height: 1.1;
+}
+.home-score {
+  font-size: min(19cqw, 4.5cqh);
+  margin-top: auto;
+  white-space: nowrap;
+}
+.home-score::before {
+  content: "";
+  display: block;
+  margin: 0 auto 1.5cqh;
+  width: 52cqw;
+  height: 1px;
+  background: var(--brass);
+}
+.match-table .player-panel--rail .piece-pool {
+  margin-top: 4cqh;
+  max-height: none;
+  gap: min(2.4cqh, calc(10cqh / max(1, var(--n) - 1)));
+  padding: 0;
+  justify-content: start;
+}
+.match-table .player-panel--rail .piece-pool .piece {
+  width: min(68cqw, calc(64cqh / max(5, var(--n))));
+  aspect-ratio: 1;
+  height: auto;
+}
+.match-table .game-grid[data-layout="vertical"] .ga-dice {
+  max-width: min(94dvh, 898px);
+  border-radius: 2.4dvh;
+}
+.match-table .game-grid[data-layout="vertical"] .dice-tray {
+  background: linear-gradient(170deg, #1c1a1ae8, #050608f5);
+  color: #ffeabe;
+  border: 1px solid #d9ac6d;
+  border-radius: 2.4dvh;
+  padding: 1.35dvh min(4vw, 4dvh);
+  gap: 5px;
+  box-shadow: inset 0 1px 3px #fff4;
+}
+.game-screen.match-table .game-grid[data-layout="vertical"] .dice-tray .die {
+  width: min(7.6vw, 6.7dvh);
+  height: min(7.6vw, 6.7dvh);
+  filter: drop-shadow(0 5px 3px #000);
+}
+.game-screen.match-table .game-grid[data-layout="vertical"] .dice-row {
+  gap: min(2vw, 2.1dvh);
+}
+.match-table [data-layout="vertical"] .dice-tray .btn {
+  font-size: min(4.3vw, 3dvh);
+  padding: 1.35dvh min(3.5vw, 4dvh);
+  white-space: nowrap;
+}
+.match-table [data-layout="vertical"] .dice-tray .btn-primary {
+  font-size: min(4.8vw, 3.6dvh);
+}
+.match-table .dice-tray .btn.btn-primary {
+  background: linear-gradient(#fff0b9, #ffcf6d 34%, #da9125 85%, #ffcf69);
+  border: 1px solid #ffd171;
+  color: #241002;
+  text-shadow: 0 1px #ffffff70;
+  box-shadow:
+    inset 0 0 3px 1px #fff6c8,
+    0 3px 0 #78430f,
+    0 6px 10px #000b;
+  font-weight: 600;
+}
+.match-table :is(.match-header, .dice-tray) .btn:enabled:hover {
+  filter: brightness(1.14);
+}
+.match-table .dice-tray .btn:disabled {
+  opacity: 0.64;
+}
+.match-table.game-screen .game-grid[data-layout="vertical"] .dice-tray [role="status"] {
+  min-height: 0;
+  text-align: center;
+}
+.match-table [data-layout="vertical"] .dice-tray [role="status"] {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+[data-layout="horizontal"] .dice-label {
+  display: none;
+}
+@media (max-width: 650px) {
+  .match-table.game-screen {
+    padding: 1.6dvh 2vw;
+  }
+  .match-table .match-header h1 {
+    font-size: 5vw;
+  }
+  .match-header h1::after,
+  .home-score span {
+    display: none;
+  }
+  .match-table .match-header .btn {
+    width: 10vw;
+    height: 9vw;
+    border-radius: 8px;
+  }
+  .match-table .match-header > div {
+    gap: 1vw;
+  }
+  :root:not([data-board-skin]) .match-table .board-frame--fit[data-axis="vertical"] {
+    --ratio: 0.395;
+    --rim: min(3.1cqh, 7.4cqw);
+  }
+  .match-table.game-screen .game-grid[data-layout="vertical"] {
+    /* Keep both reserves beside the board, even on narrow phones. */
+    grid-template-columns: minmax(54px, 1fr) min(32dvh, 66%, calc(100% - 108px - 3.2vw)) minmax(54px, 1fr);
+  }
+  .match-table.game-screen .game-grid[data-layout="vertical"] :is(.ga-dark, .ga-light) {
+    height: min(71%, 106vw);
+    width: 100%;
+  }
+  .home-score {
+    font-size: 26cqw;
+  }
+  .match-table .game-grid[data-layout="vertical"] .dice-tray {
+    padding: 1.45dvh 2vw;
+  }
+  .game-screen.match-table .game-grid[data-layout="vertical"] .dice-row {
+    gap: 1.35vw;
+  }
+  .match-table [data-layout="vertical"] .roll-total {
+    width: 4vw;
+    font-size: 4.6vw;
+  }
+  .match-table [data-layout="vertical"] .dice-tray > div:first-child > div {
+    gap: 1vw;
+  }
+}
+:root:is([data-exhibit="treasury"], [data-exhibit="moon"]) .match-table .player-panel--rail {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  justify-content: center;
+  gap: 2.8dvh;
+  padding: 0;
+}
+:root:is([data-exhibit="treasury"], [data-exhibit="moon"]) .match-table .player-panel--rail .piece-pool {
+  position: relative;
+  aspect-ratio: 1;
+  width: 96%;
+  padding: 0;
+  margin: 0;
+  border: 3px double var(--brass);
+  background: radial-gradient(circle at 48% 41%, #05070a 46%, var(--enamel) 60%, var(--inlay) 65%, #341a0f 69%);
+  box-shadow:
+    inset 0 3px 4px #000b,
+    0 8px 9px #0009;
+}
+:root:is([data-exhibit="treasury"], [data-exhibit="moon"]) .match-table .player-panel--active .piece-pool {
+  box-shadow:
+    0 0 16px var(--glow),
+    inset 0 0 7px var(--glow);
+}
+:root:is([data-exhibit="treasury"], [data-exhibit="moon"]) .match-table .player-panel--rail .piece-pool > div {
+  position: absolute;
+  left: calc(24% + (var(--i) - (var(--n) - 1) / 2) * 5%);
+  top: calc(9% + var(--i) * 4%);
+  margin: 0;
+  width: 52%;
+}
+:root:is([data-exhibit="treasury"], [data-exhibit="moon"]) .match-table .player-panel--rail .piece-pool .piece {
+  width: 100%;
+}
+:root:is([data-exhibit="treasury"], [data-exhibit="moon"]) .match-table .player-panel--rail .piece-pool::after {
+  content: attr(data-count);
+  position: absolute;
+  bottom: -10%;
+  border: 1px solid var(--brass);
+  background: #10131a;
+  border-radius: 99px;
+  width: 37%;
+  font: normal 23cqw/1.25 var(--display);
+  color: #ffecc2;
+}
+:root:is([data-exhibit="treasury"], [data-exhibit="moon"]) .match-table .home-score {
+  margin: 0;
+}
+.match-table.game-screen .game-grid[data-layout="vertical"] :is(.ga-light, .ga-dark) {
+  overflow: visible;
+}
+.match-table .match-header {
+  height: max(36px, 8.7dvh);
+  grid-template-columns: 1fr minmax(0, 60%) 1fr;
+}
+.match-table .match-header h1:not(.turn-guide) {
+  width: fit-content;
+  margin: auto;
+}
+.match-table .match-header h1.turn-guide {
+  font: normal clamp(15px, 2.4dvh, 24px) / 1.2 var(--display);
+  white-space: normal;
+  text-wrap: balance;
+}
+.match-table .match-header h1.turn-guide::after {
+  display: none;
+}
+.match-table .player-panel--rail .piece-pool--selectable:not(:focus-visible) {
+  outline: none;
+  background-color: transparent;
+  animation: none;
+  box-shadow: none;
+}
+:root:not([data-piece-skin]) .match-table .piece.piece-movable {
+  box-shadow:
+    0 0 2px 2px #fff1b7,
+    0 0 10px 3px var(--glow),
+    0 4px 7px #0009;
+}
+.match-table .board-frame--fit .tile-target {
+  outline: 2px solid #ffbe44;
+  box-shadow: inset 0 0 9px #d77208;
+}
+.match-table .game-grid[data-layout="vertical"] .dice-tray > div:first-child > div:last-child {
+  gap: min(2vw, 2.5dvh);
+}
+:root[data-exhibit="kingdom"] body:has(.match-table)::before {
+  background:
+    linear-gradient(#040c1c0f, #01071020),
+    var(--scene) center/cover;
+}
+@media (max-width: 650px) {
+  .match-table .match-header {
+    height: clamp(38px, 7dvh, 60px);
+    grid-template-columns: 22% 56% 22%;
+  }
+  .match-table .match-header h1.turn-guide {
+    font-size: min(3.4vw, 1.95dvh);
+  }
+  .match-table .game-grid[data-layout="vertical"] .dice-tray > div:first-child > div:last-child {
+    gap: 1vw;
+  }
+  .match-table .game-grid[data-layout="vertical"] .dice-tray .btn {
+    padding-inline: 3vw;
+  }
+}
+@media (max-height: 500px) {
+  .match-table .match-header h1::after {
+    display: none;
+  }
+  .match-table .match-header h1 {
+    font-size: 5.5dvh;
+  }
+  .match-table .match-header .btn {
+    height: 32px;
+    width: 40px;
+  }
+  .match-table .match-header h1.turn-guide {
+    font-size: 13px;
+  }
+}
+/* Collector tables */
+:root[data-exhibit="classic"] .match-table .player-panel--rail {
+  background: #101216da;
+  box-shadow: 0 4px 12px #0009;
+  border: 1px solid #997445;
+  border-radius: 14px;
+}
+:root[data-exhibit="classic"] .match-table .player-panel--active {
+  box-shadow: 0 0 5px 1px #f1bd71;
+  border-color: #ffe29f;
+}
+:root[data-exhibit="lion"] .match-table .player-panel--rail {
+  background: linear-gradient(95deg, #200a04, #562019dd, #210b06);
+  border-color: #db9251;
+}
+:root[data-exhibit="moon"] .match-table .dice-tray .btn.btn-primary {
+  background: linear-gradient(#e5fff6, #a3d1c0 66%, #60948e);
+  color: #041f26;
+  border-color: #c3ffee;
+}
+:root:is([data-exhibit="moon"], [data-exhibit="treasury"]) .match-table .player-panel--rail .piece-pool:not(:empty) {
+  background:
+    radial-gradient(circle at 50% 44%, #140b04 27%, #603818 47%, #100a06 56%, transparent 57%),
+    repeating-conic-gradient(#c88b43 0deg, #52311b 3deg, #e9b266 6deg);
+  box-shadow:
+    inset 0 2px 4px #ffe0a6,
+    0 4px 0 #562907,
+    0 11px 14px #000a;
+}
+:root:is([data-exhibit="moon"], [data-exhibit="treasury"])
+  .match-table
+  .player-panel--rail.player-panel--active
+  .piece-pool:not(:empty) {
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+:root:is([data-exhibit="moon"], [data-exhibit="treasury"]) .match-table .player-panel--rail .piece-pool::after {
+  bottom: auto;
+  top: -6%;
+  right: -2%;
+}
+:root:is([data-exhibit="moon"], [data-exhibit="treasury"]) .match-table .player-panel--rail .piece-pool > div {
+  left: calc(24% - (var(--i) - (var(--n) - 1) / 2) * 5%);
+  top: calc(14% + var(--i) * 3%);
+}
+:root:is([data-exhibit="moon"], [data-exhibit="treasury"])
+  .match-table
+  .game-grid[data-layout="vertical"]
+  :is(.ga-light, .ga-dark) {
+  max-width: min(19vw, 21dvh);
+}
+:root:is([data-exhibit="moon"], [data-exhibit="treasury"]) .match-table .seat-name {
+  font-size: min(23cqw, 3.2dvh);
+}
+:root:is([data-exhibit="moon"], [data-exhibit="treasury"]) .match-table .home-score {
+  font-size: min(19cqw, 2.4dvh);
+}
+.match-table.game-screen .game-grid[data-layout="vertical"][data-wide="true"] {
+  grid-template-columns: minmax(0, 1fr) 65% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-height: 53vw;
+  margin: auto 0;
+}
+.match-table.game-screen .game-grid[data-wide="true"] :is(.ga-light, .ga-dark) {
+  height: 100%;
+}
+.board-frame--fit[data-axis="horizontal"] button .piece {
+  height: auto;
+  width: 72%;
+  max-height: 80%;
+}
+@media (max-height: 500px) {
+  .match-table.game-screen .game-grid[data-wide="true"] .player-panel--rail {
+    gap: 1dvh;
+  }
+  .match-table.game-screen .game-grid[data-wide="true"] .dice-tray .btn {
+    font-size: 16px;
+    padding: 7px 14px;
+  }
+}
+/* Repeat the inlay along the full length, behind the carved end caps. */
+:root[data-exhibit="treasury"]:not([data-board-skin]) .board-frame--fit {
+  --carving:
+    var(--north) center top / 100% var(--rim) no-repeat,
+    var(--south) center bottom / 100% var(--rim) no-repeat,
+    var(--west) left center / var(--rim) calc(4 * var(--rim)) repeat-y,
+    var(--east) right center / var(--rim) calc(4 * var(--rim)) repeat-y,
+    /* Let the palace show through both recesses with a soft inner shadow. */
+    linear-gradient(90deg, #02050bd9, #03071222 15%, #03071222 85%, #02050bd9);
+}
+:root[data-exhibit="treasury"]:not([data-board-skin]) .board-frame--fit .tile {
+  box-shadow:
+    0 0 0 1px #8c5920,
+    0 2px 3px #0009;
+}
+:root[data-exhibit="treasury"] body:has(.match-table)::after {
+  inset: 6px;
+  border: 1px solid #bd8f47;
+  box-shadow:
+    inset 0 0 0 3px #0c1627,
+    inset 0 0 0 4px #99692f,
+    inset 0 0 26px #0008;
+  border-radius: 14px;
+}
+@media (max-width: 650px) {
+  :root[data-exhibit="treasury"] body:has(.match-table)::after {
+    inset: 1px;
+    box-shadow: none;
+  }
+}
+.match-table .match-header h1::after {
+  background-size: 10% 1px;
+}
+.game-screen:not(.match-table) .player-panel--rail .home-score {
+  margin-top: 0;
+}
+.game-screen:not(.match-table) .player-panel--rail .home-score span {
+  display: none;
+}
+.game-screen:not(.match-table) .player-panel--rail .seat-name {
+  font-size: min(23cqw, 17px);
+}
+
+:root[data-exhibit="treasury"] {
+  --scene: url(/tables/treasury.webp);
+}
+:root[data-exhibit="treasury"] body:has(.museum, .game-screen)::before {
+  background: linear-gradient(#03091327, #02071045 70%, #02061085), var(--scene) center / cover no-repeat;
+}
+@media (orientation: portrait) {
+  :root[data-exhibit="treasury"] body:has(.museum, .game-screen)::before {
+    background-position: center, 32% center;
+  }
+}

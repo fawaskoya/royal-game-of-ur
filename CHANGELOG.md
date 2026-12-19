@@ -2,7 +2,23 @@
 
 All notable product changes. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [2026-12-19] Royal Treasury launch
+
+- Open all paid skins and all five tables for guests and members until 19 January 2027 at 10:00 UTC. Suspend cosmetic checkout during this window. No automatic charges, changes to permanent ownership or unlocks for earned-only rewards.
+- Share navigation, theme colors, typography and responsive controls across the game and guides. Keep reserves beside portrait boards and improve opening tips.
+- Add a worked opening turn, rules navigation, capture calculator, printable PDF instructions and a classroom lesson. Update the sitemap, page descriptions and structured data.
+
+### Royal Treasury rebuild · 17 December 2026
+
+- Royal Treasury opens by default. Classic Remastered is also free. Moon Garden, Lion Gate and Kingdom of Ur (Signature) use the existing unlock-all entitlement. Development mode enables all five for testing.
+- The homepage now supports one-click computer play, changing opponents and sides, a playable engine demo with dice, and direct access to matches, friend games and daily challenges.
+- The five tables use individual frame, tile, rosette and disc artwork in the live demo and match board. Royal Treasury uses side bowls and a wide layout on landscape desktops in Auto. All five portrait mobile layouts keep the reserves on opposite sides of the board. Tap a highlighted reserve to deploy. In local matches, open the three-dot menu for history, layout and new game. The restore notice now appears in the header. The replay and results views adapt to narrow screens.
+- New dice tumbles, rosette and capture highlights, victory ornament, themed movement sounds, opt-in music and ambience, and reduced-motion controls.
+- Invite links prefill private room codes. Match search shows its expanding range. Daily puzzles support reserve moves and comparison with the best move. The local profile shows recent form and capture averages.
+- Added a classroom activity, interactive capture odds, Spanish and Arabic rule summaries, updated metadata, sitemap links and board-selection analytics. No new database migration or payment product.
+
+See [local review notes](docs/ROYAL_TREASURY_REVIEW.md) for the verification checklist.
+
 
 - **About a third lighter on every page.** The Supabase client (~60 KB gzipped) used to load on *every* page, including the rules and legal pages, because a sitewide effect imported it. It now loads only when something online needs it, and never for a visitor with no account session. The play screens (game, tutorial, replays, online lobbies) left the menu bundle and are prefetched while the browser is idle, so Begin is still instant. Measured downloads for a modern browser: homepage **256 → 175 KB**, content pages **168 → 116 KB**.
 - **SEO overhaul.** New in-depth pages: a **strategy guide** built on exact dice odds and 5,000 simulated games (`pnpm stats` reproduces every figure), a **history** of the game, and a **printable board** (with the four-coins trick, which gives exactly the odds of the pyramid dice). The homepage now has real crawlable content below the menu (hidden during play). Every page has a unique title under 60 characters, a ~155-character description, its own canonical, its own share image, and structured data (Organization + WebSite sitewide, VideoGame on the homepage, Article + BreadcrumbList on guides, FAQPage on the rules). A helpful 404 page, `/api/` kept out of crawls, and the dev viewport lab marked noindex. Search Console / Bing verification is one env var each (`GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`).

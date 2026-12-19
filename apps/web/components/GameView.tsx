@@ -61,7 +61,11 @@ function buildHistory(events: readonly GameEvent[]): HistoryTurn[] {
       turn.note = event.reason === "rolled-zero" ? "passes (zero)" : "passes (no moves)";
     } else {
       const parts = [
-        event.from === 0 ? `enters → ${event.to}` : event.finished ? `${event.from} → home` : `${event.from} → ${event.to}`,
+        event.from === 0
+          ? `enters → ${event.to}`
+          : event.finished
+            ? `${event.from} → home`
+            : `${event.from} → ${event.to}`,
       ];
       if (event.capture) parts.push("⚔ capture");
       if (event.extraTurn && !event.finished) parts.push("✿ again");
@@ -83,17 +87,22 @@ export function GameView({
   mode,
   resume,
   onExit,
+  edition,
 }: {
+  edition: string;
   mode: GameMode;
   resume?: SavedGame;
   onExit(): void;
 }) {
   const game = useGame(mode, resume);
   const { state, legal, tail } = game;
-  const { layout, isTouch, toggle: toggleLayout } = useGameLayout();
+  const { layout, isTouch, toggle: toggleLayout } = useGameLayout(edition === "treasury");
+  const wideTable = layout === "horizontal" && edition === "treasury";
+  const rails = layout === "vertical" || wideTable;
   const { settings } = useSettings();
   const [confirmNew, setConfirmNew] = useState(false);
   const [showRestored, setShowRestored] = useState(game.restored);
+  const [more, setMore] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [replayOpen, setReplayOpen] = useState(false);
   const [replayAnalyze, setReplayAnalyze] = useState(false);
@@ -215,9 +224,11 @@ export function GameView({
 
   return (
     <MotionConfig reducedMotion={settings.motion === "reduced" ? "always" : "user"}>
-      <div className="game-screen mx-auto w-full max-w-3xl gap-2 px-2 py-2 sm:gap-3 sm:px-3 sm:py-4 lg:max-w-6xl lg:gap-4 lg:py-6">
-        <header className="game-header flex shrink-0 items-center justify-between">
+      <div className="game-screen match-table mx-auto w-full max-w-3xl gap-2 px-2 py-2 sm:gap-3 sm:px-3 sm:py-4 lg:max-w-6xl lg:gap-4 lg:py-6">
+        <header className="game-header match-header flex shrink-0 items-center justify-between">
           <button
+            aria-label="Menu"
+            title="Menu"
             className="btn rounded-lg px-3 py-1.5 text-sm"
             onClick={() => {
               // Walking out on a live game is an abandonment; a decided one
@@ -227,53 +238,112 @@ export function GameView({
               onExit();
             }}
           >
-            ‹ Menu
-          </button>
-          <h1 className="font-display text-lg tracking-wide text-[var(--gold)] sm:text-xl">Royal Game of Ur</h1>
-          <div className="flex gap-2">
-            <button
-              className="btn rounded-lg px-3 py-1.5 text-sm"
-              onClick={() => setHistoryOpen(true)}
-              aria-label="Move history"
-              title="Move history"
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <span aria-hidden>≡</span>
-              <span className="layout-toggle-label"> History</span>
-            </button>
-            {isTouch ? null : (
-              <button
-                className="btn rounded-lg px-3 py-1.5 text-sm"
-                onClick={toggleLayout}
-                aria-label={`Switch to ${layout === "vertical" ? "horizontal" : "vertical"} layout`}
-                title={`Switch to ${layout === "vertical" ? "horizontal" : "vertical"} layout`}
-              >
-                <span aria-hidden>{layout === "vertical" ? "⇄" : "⇅"}</span>
-                <span className="layout-toggle-label">{layout === "vertical" ? " Horizontal" : " Vertical"}</span>
+              <path d="m15 4-8 8 8 8" />
+            </svg>
+          </button>
+          <h1 className={game.humanCanMove && (hint || coach.tip) ? "turn-guide" : ""}>
+            {game.humanCanMove && (hint || coach.tip)
+              ? hint
+                ? hintText(hint)
+                : coach.tip
+              : showRestored
+                ? "Game restored"
+                : "Royal Game of Ur"}
+          </h1>
+          <div className="flex gap-2">
+            {mode.kind !== "watch" && (
+              <button className="btn" title="Undo" aria-label="Undo" disabled={!game.canUndo} onClick={game.undo}>
+                <svg
+                  width="55%"
+                  height="65%"
+                  className="mx-auto"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M8 4 3 9l5 5M4 9h10a6 6 0 1 1 0 12H9" />
+                </svg>
               </button>
             )}
-            {mode.kind === "watch" ? null : (
-              <button className="btn rounded-lg px-3 py-1.5 text-sm" disabled={!game.canUndo} onClick={game.undo}>
-                Undo
-              </button>
-            )}
-            <button className="btn rounded-lg px-3 py-1.5 text-sm" onClick={requestNewGame}>
-              New
+            <button className="btn" title="Game options" aria-label="Game options" onClick={() => setMore(true)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="23" height="23" fill="currentColor">
+                <circle cx="4" cy="12" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="20" cy="12" r="2" />
+              </svg>
             </button>
           </div>
         </header>
-
+        <Modal
+          actions={
+            <button className="btn rounded-lg px-4 py-2" onClick={() => setMore(false)}>
+              Close
+            </button>
+          }
+          open={more}
+          title="Game options"
+          onClose={() => setMore(false)}
+        >
+          <div className="grid gap-3">
+            <button
+              className="btn rounded-lg p-3"
+              onClick={() => {
+                setMore(false);
+                setHistoryOpen(true);
+              }}
+            >
+              Move history
+            </button>
+            {!isTouch && (
+              <button
+                className="btn rounded-lg p-3"
+                onClick={() => {
+                  setMore(false);
+                  toggleLayout();
+                }}
+              >
+                Switch to {layout === "vertical" ? "horizontal" : "vertical"} layout
+              </button>
+            )}
+            <button
+              className="btn rounded-lg p-3"
+              onClick={() => {
+                setMore(false);
+                requestNewGame();
+              }}
+            >
+              New game
+            </button>
+          </div>
+        </Modal>
         <LayoutGroup>
-          <div className="game-grid min-h-0 flex-1" data-layout={layout}>
+          <div className="game-grid min-h-0 flex-1" data-wide={wideTable} data-layout={rails ? "vertical" : layout}>
             <div className="ga-dark">
               <PlayerPanel
                 state={state}
                 player={1}
                 controller={controllerOf(mode, 1)}
+                seatLabel={mode.kind === "ai" && mode.human === 1 ? "You" : "Dark"}
                 active={state.winner === null && state.current === 1}
                 entryMove={state.current === 1 ? entryMoves[1] : null}
                 canAct={game.humanCanMove && state.current === 1}
                 onMove={game.movePiece}
-                variant={layout === "vertical" && isTouch ? "rail" : "default"}
+                variant={rails ? "rail" : "default"}
               />
             </div>
 
@@ -287,21 +357,6 @@ export function GameView({
                 hintMove={hint?.move ?? coach.move}
                 routeFor={settings.route ? (mode.kind === "ai" ? mode.human : state.current) : null}
               />
-              <AnimatePresence>
-                {showRestored ? (
-                  <motion.div
-                    key="restored"
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="pointer-events-none absolute inset-x-0 top-2 flex justify-center"
-                  >
-                    <div className="rounded-full border border-[var(--frame-edge)] bg-[var(--bg-raised)]/95 px-4 py-1.5 text-xs text-[var(--gold)]">
-                      Game restored
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
               <AnimatePresence>
                 {passToast ? (
                   <motion.div
@@ -324,11 +379,12 @@ export function GameView({
                 state={state}
                 player={0}
                 controller={controllerOf(mode, 0)}
+                seatLabel={mode.kind === "ai" && mode.human === 0 ? "You" : "Light"}
                 active={state.winner === null && state.current === 0}
                 entryMove={state.current === 0 ? entryMoves[0] : null}
                 canAct={game.humanCanMove && state.current === 0}
                 onMove={game.movePiece}
-                variant={layout === "vertical" && isTouch ? "rail" : "default"}
+                variant={rails ? "rail" : "default"}
               />
             </div>
 
@@ -415,14 +471,14 @@ export function GameView({
                 initial={{ scale: 0.92, y: 10 }}
                 animate={{ scale: 1, y: 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 26 }}
-                className="board-frame w-full max-w-sm rounded-2xl p-7 text-center"
+                className="board-frame victory max-h-full overflow-y-auto w-full max-w-sm rounded-2xl p-7 text-center"
               >
-                <div className="font-display gold-text text-3xl">
-                  {state.winner === 0 ? "Light" : "Dark"} wins
-                </div>
+                <div className="font-display gold-text text-3xl">{state.winner === 0 ? "Light" : "Dark"} wins</div>
                 <div className="ornament-rule mx-auto mt-3 max-w-[220px] text-[10px]">✦</div>
                 <div className="mt-3 text-sm text-[var(--ink-dim)]">
-                  {controllerOf(mode, state.winner) === "human" ? "A worthy victory." : "The machine prevails — this time."}
+                  {controllerOf(mode, state.winner) === "human"
+                    ? "A worthy victory."
+                    : "The machine prevails — this time."}
                 </div>
 
                 <div className="mx-auto mt-5 grid max-w-[260px] grid-cols-2 gap-x-6 gap-y-2 text-left text-sm">
@@ -461,7 +517,9 @@ export function GameView({
                       const a = ACHIEVEMENTS.find((x) => x.id === id);
                       return a ? (
                         <div key={id} className="mt-1 text-[var(--ink)]">
-                          <span aria-hidden className="mr-1.5 text-[var(--gold)]">{a.glyph}</span>
+                          <span aria-hidden className="mr-1.5 text-[var(--gold)]">
+                            {a.glyph}
+                          </span>
                           {a.title}
                         </div>
                       ) : null;

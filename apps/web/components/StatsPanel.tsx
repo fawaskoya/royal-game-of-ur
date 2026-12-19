@@ -27,7 +27,11 @@ export function StatsPanel({
     void generation; // recompute after Clear
     if (!open) return null;
     const results = loadResults();
-    return { summary: summarizeStats(results), rating: trainingRating(results) };
+    return {
+      recent: results.filter((r) => r.mode.kind === "ai").slice(-10),
+      summary: summarizeStats(results),
+      rating: trainingRating(results),
+    };
   }, [open, generation]);
 
   if (!data) return null;
@@ -38,10 +42,7 @@ export function StatsPanel({
     ["Games vs AI", String(summary.games)],
     ["Wins · Losses", `${summary.wins} · ${summary.losses}`],
     ["Win rate", summary.games > 0 ? `${Math.round(summary.winRate * 100)}%` : "—"],
-    [
-      "Streak (best)",
-      `${summary.currentStreak > 0 ? "+" : ""}${summary.currentStreak} (${summary.bestStreak})`,
-    ],
+    ["Streak (best)", `${summary.currentStreak > 0 ? "+" : ""}${summary.currentStreak} (${summary.bestStreak})`],
     ["Average turns", summary.games > 0 ? summary.averageTurns.toFixed(0) : "—"],
     ["Captures made · suffered", `${summary.capturesMade} · ${summary.capturesSuffered}`],
     ["Rosettes landed", String(summary.rosettesLanded)],
@@ -52,7 +53,8 @@ export function StatsPanel({
   return (
     <Modal
       open={open}
-      title="Your statistics"
+      scrollBody
+      title="Player profile"
       onClose={onClose}
       actions={
         <>
@@ -80,6 +82,30 @@ export function StatsPanel({
         <p>No finished games against the machine yet. Results are recorded when a game ends.</p>
       ) : (
         <div className="flex flex-col gap-3">
+          <section className="rounded-xl border border-[var(--gold-soft)] p-3">
+            <h3>Recent form · last {data.recent.length} against AI</h3>
+            <div className="my-2 flex flex-wrap gap-1">
+              {data.recent.map((r) => {
+                const win = r.mode.kind === "ai" && r.winner === r.mode.human;
+                return (
+                  <span
+                    key={r.gameId}
+                    title={r.completedAt}
+                    className={win ? "text-[var(--gold)]" : "text-[var(--ink-dim)]"}
+                  >
+                    {win ? "W" : "L"}
+                  </span>
+                );
+              })}
+            </div>
+            <p>
+              Captures per game · {(summary.capturesMade / summary.games).toFixed(1)} made,{" "}
+              {(summary.capturesSuffered / summary.games).toFixed(1)} conceded.
+            </p>
+            <a href="/strategy#odds" className="underline">
+              Practice capture odds
+            </a>
+          </section>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
             {rows.map(([label, value]) => (
               <div key={label} className="contents">
@@ -89,13 +115,11 @@ export function StatsPanel({
             ))}
           </div>
           <p className="text-xs text-[var(--ink-dim)]">
-            *Local, unranked — Elo against fixed per-tier anchor ratings on this device only.
-            Real rankings arrive with online play.
+            *Local, unranked — Elo against fixed per-tier anchor ratings on this device only. Real rankings arrive with
+            online play.
           </p>
           <div>
-            <div className="mb-1 text-xs uppercase tracking-widest text-[var(--ink-dim)]">
-              By difficulty
-            </div>
+            <div className="mb-1 text-xs uppercase tracking-widest text-[var(--ink-dim)]">By difficulty</div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1">
               {DIFFICULTIES.filter((d) => summary.byDifficulty[d.id]).map((d) => {
                 const bucket = summary.byDifficulty[d.id]!;

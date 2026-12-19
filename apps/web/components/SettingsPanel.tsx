@@ -8,7 +8,7 @@ import { SITE_LINKS } from "@/lib/site/pages";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5">
+    <div className="setting-row">
       <span className="text-sm text-[var(--ink)]">{label}</span>
       {children}
     </div>
@@ -53,6 +53,7 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose(): voi
     <Modal
       open={open}
       title="Settings"
+      scrollBody
       onClose={onClose}
       actions={
         <button className="btn rounded-lg px-4 py-2 text-sm" onClick={onClose}>
@@ -163,11 +164,11 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose(): voi
           />
         </Row>
         <p className="pt-2 text-xs text-[var(--ink-dim)]">
-          Auto orientation follows your device rotation on touch screens and the header toggle on
-          desktop. {DIFFICULTIES.length} AI tiers available — pick per game from the menu.
+          Auto follows your screen rotation on mobile. On desktop, use the three-dot menu to rotate the board. Choose
+          from {DIFFICULTIES.length} difficulty levels before you play.
         </p>
         <p className="pt-2 text-xs text-[var(--ink-dim)]">
-          Bug, idea, or something confusing? Write to{" "}
+          Send feedback to{" "}
           <a className="text-[var(--gold)] underline-offset-2 hover:underline" href={CONTACT_HREF}>
             {CONTACT_EMAIL}
           </a>

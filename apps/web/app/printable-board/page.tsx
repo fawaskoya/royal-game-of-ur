@@ -33,7 +33,7 @@ export default function PrintableBoardPage() {
       title="Printable Royal Game of Ur Board"
       intro="Everything you need to play at a table: print one sheet, cut out fourteen pieces, grab four coins."
     >
-      <JsonLd data={article({ path: PATH, headline: TITLE, description: DESCRIPTION, datePublished: "2026-10-01", dateModified: "2026-10-01" })} />
+      <JsonLd data={article({ path: PATH, headline: TITLE, description: DESCRIPTION, datePublished: "2026-10-01", dateModified: "2026-12-19" })} />
       <JsonLd data={breadcrumb(PATH, "Printable board")} />
 
       <PrintButton />
@@ -76,6 +76,9 @@ export default function PrintableBoardPage() {
         pyramid dice: 0 or 4 one time in sixteen, 1 or 3 four times in sixteen, and 2 six times in sixteen.
       </p>
 
+      <H2>How to save the board as a PDF</H2>
+      <p>Choose Print, then select Save as PDF in the print dialog. Use landscape orientation if the board looks small. Check that the counters and board fit on one sheet before printing a copy for each pair.</p>
+      <p>For a group, use the <Link className={link} href="/classroom">30-minute classroom lesson</Link> to compare real throws with the expected dice odds.</p>
       <H2>What you need</H2>
       <ul className={UL}>
         <li>The printed sheet (thicker paper or card is nicer).</li>

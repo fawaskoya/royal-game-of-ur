@@ -7,8 +7,7 @@ import { importReplay, UrEngineError, type PlayerId, type Replay } from "@ur/eng
 import type { GameMode } from "@/lib/useGame";
 import { clearGame, loadGame } from "@/lib/persistence/gameStorage";
 import type { SavedGame } from "@/lib/persistence/saveSchema";
-import { CONTACT_EMAIL, CONTACT_HREF } from "@/lib/contact";
-import { SITE_LINKS } from "@/lib/site/pages";
+import { MotionConfig } from "framer-motion";
 import { decodeShare } from "@/lib/share";
 import { dateKeyUTC, loadDaily } from "@/lib/daily";
 import { loadTutorialProgress } from "@/lib/useTutorial";
@@ -19,6 +18,8 @@ import { prewarmGameServer } from "@/lib/multiplayer/supabaseTransport";
 import { isDonateEnabled } from "@/lib/donate";
 import { trackStoreOpen } from "@/lib/analytics";
 import { Modal } from "./ui/Modal";
+import { ExhibitPicker, useExhibit } from "./Exhibit";
+import { SiteHeader } from "./site/SiteHeader";
 import { MenuVignette } from "./MenuVignette";
 
 /*
@@ -104,7 +105,15 @@ const iconClass = "h-[1.35rem] w-[1.35rem] shrink-0 lg:h-6 lg:w-6";
 
 function IconDie() {
   return (
-    <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="var(--gold)" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={iconClass}
+      fill="none"
+      stroke="var(--gold)"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M12 3 L21 20 L3 20 Z" />
       <path d="M12 3 L12 20" opacity="0.5" />
       <circle cx="12" cy="15.5" r="1.4" fill="var(--gold)" stroke="none" />
@@ -124,7 +133,15 @@ function IconTwoPieces() {
 
 function IconEye() {
   return (
-    <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="var(--gold)" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={iconClass}
+      fill="none"
+      stroke="var(--gold)"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M2.5 12 C6 6.5 18 6.5 21.5 12 C18 17.5 6 17.5 2.5 12 Z" />
       <circle cx="12" cy="12" r="2.6" />
     </svg>
@@ -142,7 +159,15 @@ function IconGlobe() {
 
 function IconScroll() {
   return (
-    <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="var(--gold)" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={iconClass}
+      fill="none"
+      stroke="var(--gold)"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M7 4.5 h9 a2 2 0 0 1 2 2 v11 a1.5 1.5 0 0 1 -1.5 1.5 H8.5 A1.5 1.5 0 0 1 7 17.5 V4.5 Z" />
       <path d="M7 4.5 A2 2 0 0 0 5 6.5 V18" opacity="0.55" />
       <path d="M10 9 h6 M10 12.5 h6 M10 16 h4" opacity="0.7" />
@@ -185,7 +210,10 @@ function DifficultySelect({
   compact?: boolean;
 }) {
   return (
-    <label className={["flex items-center justify-between gap-3", compact ? "text-sm" : "text-sm"].join(" ")} htmlFor={id}>
+    <label
+      className={["flex items-center justify-between gap-3", compact ? "text-sm" : "text-sm"].join(" ")}
+      htmlFor={id}
+    >
       <span className="text-[var(--ink-dim)]">{label}</span>
       <select
         id={id}
@@ -243,7 +271,6 @@ export function GameApp() {
       setDailyDone(Boolean(loadDaily()[dateKeyUTC()]));
       const isFirst = !loadTutorialProgress().completed && loadResults().length === 0;
       setFirstRun(isFirst);
-      if (isFirst) setChoice("tutorial");
     }
   }, [mode, tutorialActive, matchActive, roomActive]);
 
@@ -256,10 +283,23 @@ export function GameApp() {
   // The homepage's below-the-fold content belongs to the menu only; during
   // play the screen owns the viewport (CSS hides .home-content).
   const playing = mode !== null || tutorialActive || matchActive || roomActive || importedReplay !== null;
+  const gallery = useExhibit(playing || dailyOpen);
+  const [setup, setSetup] = useState(false);
   useEffect(() => {
-    document.documentElement.dataset.screen = playing ? "play" : "menu";
+    if (/^#room=[A-Z]{4}$/i.test(location.hash)) setRoomActive(true);
+    if (location.hash === "#learn") setTutorialActive(true);
+    if (location.hash === "#pair") {
+      setChoice("pvp");
+      setSetup(true);
+    }
+    if (["#learn", "#pair"].includes(location.hash))
+      history.replaceState(null, "", location.pathname + location.search);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.screen = playing || dailyOpen ? "play" : "menu";
     if (playing) window.scrollTo(0, 0);
-  }, [playing]);
+  }, [playing, dailyOpen]);
 
   // A shared-game link (?g=…) opens straight into the replay.
   useEffect(() => {
@@ -316,6 +356,7 @@ export function GameApp() {
   if (mode) {
     return (
       <GameView
+        edition={gallery.scene}
         key={gameId}
         mode={mode}
         resume={resume}
@@ -327,12 +368,12 @@ export function GameApp() {
     );
   }
 
-  const begin = () => {
+  const begin = (kind: MenuChoice = choice) => {
     setGameId((n) => n + 1);
     setResume(undefined);
     clearGame();
-    if (choice === "pvp") setMode({ kind: "pvp" });
-    else if (choice === "ai") setMode({ kind: "ai", human: seat, difficulty });
+    if (kind === "pvp") setMode({ kind: "pvp" });
+    else if (kind === "ai") setMode({ kind: "ai", human: seat, difficulty });
     else setMode({ kind: "watch", light: lightAi, dark: darkAi });
   };
 
@@ -346,6 +387,8 @@ export function GameApp() {
       return;
     }
     if (choice === "room") {
+      prewarmAuth();
+      prewarmGameServer();
       setRoomActive(true);
       return;
     }
@@ -381,11 +424,10 @@ export function GameApp() {
             onChange={setDifficulty}
             compact={compact}
           />
-          {selectedInfo && !compact ? <p className="text-xs text-[var(--ink-dim)]">{selectedInfo.description}</p> : null}
-          <label
-            className="flex items-center justify-between gap-3 text-sm"
-            htmlFor={compact ? "m-seat" : "seat"}
-          >
+          {selectedInfo && !compact ? (
+            <p className="text-xs text-[var(--ink-dim)]">{selectedInfo.description}</p>
+          ) : null}
+          <label className="flex items-center justify-between gap-3 text-sm" htmlFor={compact ? "m-seat" : "seat"}>
             <span className="text-[var(--ink-dim)]">You play</span>
             <select
               id={compact ? "m-seat" : "seat"}
@@ -448,14 +490,18 @@ export function GameApp() {
     donationsEnabled ? (
       <div
         className={[
-          "flex items-center gap-2 rounded-lg border border-[var(--gold-faint)] bg-[var(--bg-raised)]/60",
+          "support-row flex items-center gap-2 rounded-lg border border-[var(--gold-faint)] bg-[var(--bg-raised)]/60",
           compact ? "px-2.5 py-1.5" : "px-3 py-2",
         ].join(" ")}
       >
-        <p className={["min-w-0 flex-1 leading-snug text-[var(--ink-dim)]", compact ? "text-[11px]" : "text-xs"].join(" ")}>
+        <p
+          className={["min-w-0 flex-1 leading-snug text-[var(--ink-dim)]", compact ? "text-[11px]" : "text-xs"].join(
+            " ",
+          )}
+        >
           {donateThanks
             ? "Thank you — your kindness keeps this ancient race alive."
-            : "Enjoying the race? A tip is always welcome, never required."}
+            : "Enjoying the game? Help keep it free."}
         </p>
         <button
           type="button"
@@ -470,17 +516,6 @@ export function GameApp() {
       </div>
     ) : null;
 
-
-  const siteLinks = (
-    <nav aria-label="About this site" className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-[11px] text-[var(--ink-dim)] lg:justify-start">
-      {SITE_LINKS.map((l) => (
-        <a key={l.href} href={l.href} className="underline-offset-2 hover:text-[var(--gold)] hover:underline">
-          {l.label}
-        </a>
-      ))}
-    </nav>
-  );
-
   const secondaryLinks = (compact: boolean) => (
     <>
       <button
@@ -494,38 +529,41 @@ export function GameApp() {
         How to play
       </button>
       <button
-        className={[
-          "btn rounded-lg text-sm",
-          compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5",
-          dailyDone ? "" : "ring-1 ring-[var(--gold)] text-[var(--gold)]",
-        ].join(" ")}
-        onClick={() => setDailyOpen(true)}
+        className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")}
+        onClick={() => setArchiveOpen(true)}
       >
-        Daily{dailyDone ? "" : " ●"}
-      </button>
-      <button className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")} onClick={() => setArchiveOpen(true)}>
         Replays
       </button>
-      <button className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")} onClick={() => setStatsOpen(true)}>
+      <button
+        className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")}
+        onClick={() => setStatsOpen(true)}
+      >
         Stats
       </button>
       {isOnlineConfigured() ? (
-        <button className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")} onClick={() => setBoardOpen(true)}>
+        <button
+          className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")}
+          onClick={() => setBoardOpen(true)}
+        >
           Ladder
         </button>
       ) : null}
-      <button className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")} onClick={() => setSettingsOpen(true)}>
-        Settings
-      </button>
-      <button className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")} onClick={() => {
+
+      <button
+        className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")}
+        onClick={() => {
           // The menu footer is the only way into the Store today; `source`
           // is here so a second entry point becomes measurable for free.
           trackStoreOpen("menu");
           setAtelierOpen(true);
-        }}>
+        }}
+      >
         Store
       </button>
-      <button className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")} onClick={() => fileInputRef.current?.click()}>
+      <button
+        className={["btn rounded-lg text-sm", compact ? "min-h-8 px-2.5 py-1" : "px-4 py-1.5"].join(" ")}
+        onClick={() => fileInputRef.current?.click()}
+      >
         Import
       </button>
     </>
@@ -555,11 +593,7 @@ export function GameApp() {
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AtelierPanel open={atelierOpen} onClose={() => setAtelierOpen(false)} />
       <ArchivePanel open={archiveOpen} onClose={() => setArchiveOpen(false)} />
-      <HowToPlay
-        open={guideOpen}
-        onClose={() => setGuideOpen(false)}
-        onStartTutorial={() => setTutorialActive(true)}
-      />
+      <HowToPlay open={guideOpen} onClose={() => setGuideOpen(false)} onStartTutorial={() => setTutorialActive(true)} />
       <Modal
         open={confirmBegin}
         title="Start a new game?"
@@ -583,8 +617,8 @@ export function GameApp() {
       >
         {saved ? (
           <>
-            Your saved game ({modeLabel(saved.mode)}) will be replaced. Choose{" "}
-            <em>Continue game</em> instead to pick it back up.
+            Your saved game ({modeLabel(saved.mode)}) will be replaced. Choose <em>Continue game</em> instead to pick it
+            back up.
           </>
         ) : null}
       </Modal>
@@ -609,247 +643,141 @@ export function GameApp() {
     <>
       {fileInput}
 
-      {/* ── Mobile: no scroll — one accordion open, snug in 100dvh ─────── */}
-      <main className="menu-shell mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col overflow-hidden px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
-        <header className="shrink-0 text-center">
-          <div className="text-[10px] uppercase tracking-[0.28em] text-[var(--ink-dim)]">✦ c. 2600 BCE · Ur ✦</div>
-          <h1 className="font-display gold-text text-[1.7rem] leading-none tracking-wide">
-            Royal Game of Ur
-          </h1>
-        </header>
-
-        {saved ? (
-          <button
-            className="card card--gilded mt-1.5 shrink-0 rounded-lg px-3 py-2 text-left"
-            onClick={continueGame}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="font-display text-sm text-[var(--gold)]">Continue</div>
-                <div className="truncate text-xs text-[var(--ink-dim)]">
-                  {modeLabel(saved.mode)} · {timeAgo(saved.savedAt)}
-                </div>
-              </div>
-              <span aria-hidden className="font-display text-lg text-[var(--gold)]">
-                ›
-              </span>
-            </div>
-          </button>
-        ) : null}
-
-        {/* Accordion: only `choice` is open; closed rows share leftover height */}
-        <div className="mt-1.5 flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden">
-          {MODE_CARDS.map((card) => {
-            const open = choice === card.id;
-            return (
-              <div
-                key={card.id}
-                className={[
-                  "card flex min-h-0 flex-col overflow-hidden rounded-lg transition-[box-shadow,border-color]",
-                  open ? "shrink-0 ring-1 ring-[var(--gold)]" : "flex-1",
-                  firstRun && card.id === "tutorial" && open ? "card--gilded" : "",
-                ].join(" ")}
-              >
-                <button
-                  type="button"
-                  className={[
-                    "btn flex w-full items-center gap-2.5 rounded-none px-3 text-left",
-                    open ? "shrink-0 py-2" : "min-h-0 flex-1 py-1.5",
-                  ].join(" ")}
-                  onPointerEnter={() => {
-                    if ((card.id === "match" || card.id === "room") && isOnlineConfigured()) {
-                      prewarmAuth();
-                      prewarmGameServer();
-                    }
-                  }}
-                  onClick={() => {
-                    setChoice(card.id);
-                    if ((card.id === "match" || card.id === "room") && isOnlineConfigured()) {
-                      prewarmAuth();
-                      prewarmGameServer();
-                    }
-                  }}
-                  aria-expanded={open}
-                >
-                  <span className="shrink-0 opacity-90">{card.icon()}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="font-display flex items-center gap-1.5 text-[0.95rem] leading-tight">
-                      {card.title}
-                      {card.id === "room" ? (
-                        <span className="chip text-[10px]">{isOnlineConfigured() ? "online" : "local"}</span>
-                      ) : null}
-                      {card.id === "match" && isOnlineConfigured() ? (
-                        <span className="chip text-[10px]">live</span>
-                      ) : null}
-                    </span>
-                    {/* Blurb only when open — closed rows stay one line so all six fit */}
-                    {open ? null : (
-                      <span className="mt-0.5 block truncate text-[11px] leading-none text-[var(--ink-dim)]">
-                        {card.blurb}
-                      </span>
-                    )}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={[
-                      "shrink-0 text-base text-[var(--gold)] transition-transform",
-                      open ? "rotate-90" : "",
-                    ].join(" ")}
-                  >
-                    ›
-                  </span>
-                </button>
-                {open ? (
-                  <div className="flex shrink-0 flex-col gap-1.5 border-t border-[var(--gold-faint)] px-3 pb-2 pt-1.5">
-                    {modeOptions(true)}
-                    <button
-                      className="btn btn-primary min-h-10 w-full rounded-lg px-4 py-2 text-sm font-medium"
-                      onClick={start}
-                    >
-                      {primaryLabel}
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-
-        <footer className="mt-1.5 shrink-0 space-y-1.5">
-          <div className="flex flex-wrap justify-center gap-1.5">{secondaryLinks(true)}</div>
-          {donateNudge(true)}
-          <p className="text-center text-[11px] text-[var(--ink-dim)]">
-            <a className="text-[var(--gold)] underline-offset-2 hover:underline" href={CONTACT_HREF}>
-              {CONTACT_EMAIL}
-            </a>
-            {" · "}
-            <a className="underline-offset-2 hover:text-[var(--gold)] hover:underline" href="/privacy">
-              Privacy
-            </a>
-            {" · "}
-            <a className="underline-offset-2 hover:text-[var(--gold)] hover:underline" href="/terms">
-              Terms
-            </a>
-          </p>
-          {importError ? <p className="text-center text-xs text-[var(--danger)]">{importError}</p> : null}
-        </footer>
-      </main>
-
-      {/* ── Desktop / tablet landscape — fit in 100dvh ─────────────────── */}
-      <main className="menu-shell mx-auto hidden h-dvh max-h-dvh w-full max-w-6xl flex-col justify-center gap-4 overflow-hidden px-5 py-5 lg:flex lg:px-8 lg:py-6">
-        <section className="grid max-h-full min-h-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-8">
-          <div className="flex min-h-0 flex-col gap-3.5 text-center lg:pt-1 lg:text-left">
-            <div className="text-xs uppercase tracking-[0.35em] text-[var(--ink-dim)]">
-              ✦&ensp;c. 2600 BCE · Mesopotamia&ensp;✦
-            </div>
-            <h1 className="font-display gold-text text-4xl leading-tight sm:text-5xl lg:text-5xl xl:text-6xl">
-              Royal Game
-              <br />
-              of Ur
-            </h1>
-            <p className="mx-auto max-w-md text-sm leading-relaxed text-[var(--ink-dim)] lg:mx-0">
-              The world&apos;s oldest playable board game — buried with the queens of Ur, decoded
-              from a Babylonian tablet, alive on your screen. Race your seven pieces home;
-              rosettes grant another throw; the shared lane is a battlefield.
-            </p>
-
-            {saved ? (
-              <button
-                className="card card--gilded group w-full rounded-xl px-4 py-2.5 text-left"
-                onClick={continueGame}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="font-display text-[var(--gold)]">Continue game</div>
-                    <div className="mt-0.5 text-xs text-[var(--ink-dim)]">
-                      {modeLabel(saved.mode)} · saved {timeAgo(saved.savedAt)}
-                    </div>
-                  </div>
-                  <span
-                    aria-hidden
-                    className="font-display text-xl text-[var(--gold)] transition-transform group-hover:translate-x-0.5"
-                  >
-                    ›
-                  </span>
-                </div>
-              </button>
-            ) : null}
-
-            <div className="ornament-rule mt-0.5 hidden text-xs lg:flex">✦</div>
-            <div className="hidden flex-wrap gap-2 lg:flex">{secondaryLinks(false)}</div>
-            <div className="hidden w-full max-w-md lg:block lg:max-w-none">{donateNudge(false)}</div>
-            {importError ? <p className="hidden text-xs text-[var(--danger)] lg:block">{importError}</p> : null}
-            <footer className="hidden text-xs text-[var(--ink-dim)] lg:block">
-              Classic Irving Finkel rules · British Museum reconstruction
-              <br />
-              Contact:{" "}
-              <a className="text-[var(--gold)] underline-offset-2 hover:underline" href={CONTACT_HREF}>
-                {CONTACT_EMAIL}
-              </a>
-              <span className="mt-1 block">{siteLinks}</span>
-            </footer>
+      <main hidden={dailyOpen} className="museum">
+        <SiteHeader onSettings={() => setSettingsOpen(true)} />
+        <section className="showcase">
+          <div className="introduction">
+            <h1 className="font-display gold-text">Royal Game of Ur</h1>
+            <p>Race seven pieces home in this ancient Mesopotamian board game.</p>
           </div>
-
-          {/* Right column: vignette fully contained, then cards — never underlap */}
-          <div className="flex min-h-0 min-w-0 flex-col gap-2.5 overflow-hidden">
-            <div className="menu-vignette-slot hidden shrink-0 lg:block">
-              <MenuVignette />
-            </div>
-            <div className="grid min-h-0 shrink-0 gap-2 sm:grid-cols-2">
-              {MODE_CARDS.map((card) => (
-                <button
-                  key={card.id}
-                  className={[
-                    "card btn w-full rounded-xl px-3.5 py-2.5 text-left",
-                    choice === card.id ? "ring-1 ring-[var(--gold)]" : "",
-                    firstRun && card.id === "tutorial" && choice === "tutorial" ? "card--gilded" : "",
-                  ].join(" ")}
-                  onPointerEnter={() => {
-                    if ((card.id === "match" || card.id === "room") && isOnlineConfigured()) {
-                      prewarmAuth();
-                      prewarmGameServer();
-                    }
-                  }}
-                  onClick={() => {
-                    setChoice(card.id);
-                    if ((card.id === "match" || card.id === "room") && isOnlineConfigured()) {
-                      prewarmAuth();
-                      prewarmGameServer();
-                    }
-                  }}
-                  aria-pressed={choice === card.id}
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 shrink-0 opacity-80">{card.icon()}</span>
-                    <span>
-                      <span className="font-display block">
-                        {card.title}
-                        {card.id === "room" ? (
-                          <span className="chip ml-2 align-middle">
-                            {isOnlineConfigured() ? "online" : "same device"}
-                          </span>
-                        ) : null}
-                        {card.id === "match" && isOnlineConfigured() ? (
-                          <span className="chip ml-2 align-middle">live</span>
-                        ) : null}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-[var(--ink-dim)]">{card.blurb}</span>
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            <div className="card flex shrink-0 flex-col gap-2 rounded-xl p-3">
-              {modeOptions(false)}
-              <button className="btn btn-primary mt-0.5 rounded-lg px-5 py-2 text-sm" onClick={start}>
-                {primaryLabel === "Enter lobby" ? "Enter the lobby" : primaryLabel}
+          {!dailyOpen && (
+            <MotionConfig reducedMotion={gallery.settings.motion === "reduced" ? "always" : "user"}>
+              <MenuVignette reduced={gallery.settings.motion === "reduced"} />
+            </MotionConfig>
+          )}
+          <div className="quick">
+            {saved && (
+              <button className="continue" onClick={continueGame}>
+                Resume · {modeLabel(saved.mode)} · {timeAgo(saved.savedAt)}
+              </button>
+            )}
+            <button
+              aria-label="Play now"
+              className="launch btn btn-primary"
+              onClick={() => {
+                setChoice("ai");
+                if (saved) setConfirmBegin(true);
+                else begin("ai");
+              }}
+            >
+              Play now <span>→</span>
+            </button>
+            <div>
+              Computer · {selectedInfo?.label ?? difficulty}{" "}
+              <button
+                onClick={() => {
+                  setChoice("ai");
+                  setSetup(true);
+                }}
+              >
+                Change
               </button>
             </div>
+            <button className="learn" onClick={() => setTutorialActive(true)}>
+              Learn in 2 minutes
+            </button>
           </div>
         </section>
+        <div className="routes">
+          <button
+            onClick={() => {
+              prewarmAuth();
+              prewarmGameServer();
+              setMatchActive(true);
+            }}
+          >
+            <IconMatch />
+            <span>
+              Play online<small>Find a match</small>
+            </span>
+          </button>
+          <button
+            onClick={() => {
+              setChoice("room");
+              setSetup(true);
+            }}
+          >
+            <IconTwoPieces />
+            <span>
+              Play a friend<small>Invite or share a screen</small>
+            </span>
+          </button>
+          <button onClick={() => setDailyOpen(true)}>
+            <IconDie />
+            <span>
+              Daily challenge<small>{dailyDone ? "Review today’s puzzle" : "Solve today’s puzzle"}</small>
+            </span>
+          </button>
+        </div>
+        <ExhibitPicker gallery={gallery} />
+        <div className="utilities">
+          <button
+            className="btn rounded-lg px-3 text-sm"
+            onClick={() => {
+              setChoice("watch");
+              setSetup(true);
+            }}
+          >
+            Watch AI
+          </button>
+          {secondaryLinks(true)}
+        </div>
+        {importError && <p role="alert">{importError}</p>}
+        {donateNudge(true)}
+        {process.env.NODE_ENV === "development" && (
+          <details>
+            <summary>Local test events</summary>
+            <button
+              onClick={(e) => {
+                e.currentTarget.textContent =
+                  Object.keys(sessionStorage)
+                    .filter((k) => k.startsWith("ur:events:"))
+                    .map((k) => k.slice(10) + " " + sessionStorage.getItem(k))
+                    .join(" · ") || "No events yet";
+              }}
+            >
+              Show session counts
+            </button>
+          </details>
+        )}
       </main>
-
+      <Modal
+        open={setup}
+        title="Choose a game"
+        scrollBody
+        onClose={() => setSetup(false)}
+        actions={
+          <button
+            className="btn btn-primary rounded-lg px-6 py-2"
+            onClick={() => {
+              setSetup(false);
+              start();
+            }}
+          >
+            {primaryLabel}
+          </button>
+        }
+      >
+        <div className="mix">
+          {MODE_CARDS.map((card) => (
+            <button key={card.id} aria-pressed={choice === card.id} onClick={() => setChoice(card.id)}>
+              <card.icon />
+              {card.title}
+            </button>
+          ))}
+        </div>
+        <div className="mt-5 grid gap-3">{modeOptions(false)}</div>
+      </Modal>
       {panels}
     </>
   );

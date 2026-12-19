@@ -176,7 +176,9 @@ export function RouteOverlay({ layout, player, vertical }: RouteOverlayProps) {
           className="relative flex items-center justify-center overflow-hidden"
           style={{ gridRow: step.gridRow, gridColumn: step.gridColumn }}
         >
-          <RouteGlyph rotation={step.rotation} isFirst={step.isFirst} isLast={step.isLast} rosette={step.rosette} />
+          {!step.rosette && (
+            <RouteGlyph rotation={step.rotation} isFirst={step.isFirst} isLast={step.isLast} rosette={step.rosette} />
+          )}
         </div>
       ))}
     </div>

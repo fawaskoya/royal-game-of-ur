@@ -57,10 +57,13 @@ export function MatchmakingView({ onExit }: { onExit(): void }) {
     };
   }, [online]);
 
-  useEffect(() => () => {
-    stopPoll();
-    void cancelMatch().catch(() => undefined);
-  }, [stopPoll]);
+  useEffect(
+    () => () => {
+      stopPoll();
+      void cancelMatch().catch(() => undefined);
+    },
+    [stopPoll],
+  );
 
   const onMatched = useCallback(
     (gameId: string) => {
@@ -150,8 +153,8 @@ export function MatchmakingView({ onExit }: { onExit(): void }) {
       <main className="menu-shell mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-4 py-10 text-center">
         <h1 className="font-display gold-text text-3xl">Find a match</h1>
         <p className="text-sm text-[var(--ink-dim)]">
-          Online play is not configured in this build (missing Supabase env). Private rooms on this
-          device still work from the menu.
+          Online play is not configured in this build (missing Supabase env). Private rooms on this device still work
+          from the menu.
         </p>
         <button className="btn rounded-lg px-4 py-2 text-sm" onClick={onExit}>
           ‹ Back
@@ -213,8 +216,7 @@ export function MatchmakingView({ onExit }: { onExit(): void }) {
       <header className="text-center">
         <h1 className="font-display gold-text text-3xl">Find a match</h1>
         <p className="mt-2 text-sm text-[var(--ink-dim)]">
-          Casual Elo ladder. Play anyone online — guests welcome; create an account to keep your
-          rating across devices.
+          Casual Elo ladder. Play anyone online — guests welcome; create an account to keep your rating across devices.
         </p>
       </header>
 
@@ -224,17 +226,27 @@ export function MatchmakingView({ onExit }: { onExit(): void }) {
 
       {searching ? (
         <div className="card flex flex-col items-center gap-4 rounded-xl p-6 text-center">
-          <div className="font-display text-xl text-[var(--gold)]">Searching…</div>
+          <div role="status" className="font-display text-xl text-[var(--gold)]">
+            Searching…
+          </div>
+          <progress
+            aria-label="Rating range expansion"
+            className="w-full max-w-xs accent-[var(--gold)]"
+            value={Math.min(30, waitSec)}
+            max={30}
+          />
+          {waitSec >= 30 && (
+            <p className="text-sm">All ratings are eligible now. You can keep waiting or cancel and invite a friend.</p>
+          )}
           <div className="text-sm text-[var(--ink-dim)]">
             {waitSec < 5
               ? "Looking for a nearby-rated opponent"
               : waitSec < 30
                 ? "Expanding the rating window"
-                : "Anyone free will do — hang tight"}
+                : "Looking for any available player"}
           </div>
           <div className="text-xs text-[var(--ink-dim)]">
-            Waited {waitSec}s
-            {rating != null ? ` · your rating ${rating}` : ""}
+            Waited {waitSec}s{rating != null ? ` · your rating ${rating}` : ""}
           </div>
           <button className="btn rounded-lg px-4 py-2 text-sm" onClick={cancelSearch}>
             Cancel search
@@ -243,9 +255,7 @@ export function MatchmakingView({ onExit }: { onExit(): void }) {
       ) : (
         <button className="card btn w-full rounded-xl px-4 py-4 text-left" onClick={startSearch}>
           <div className="font-display text-lg">Find opponent</div>
-          <div className="mt-0.5 text-xs text-[var(--ink-dim)]">
-            Casual pool · server rolls dice · ~worldwide
-          </div>
+          <div className="mt-0.5 text-xs text-[var(--ink-dim)]">Worldwide · casual ladder · server rolls the dice</div>
         </button>
       )}
 

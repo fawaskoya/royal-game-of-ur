@@ -12,6 +12,8 @@
  * renders none this sprint because its row query carries no flair field and
  * adding per-row fetches is forbidden.
  */
+import { useFreeMonth } from "@/lib/cosmetics/useFreeMonth";
+import { ALL_PAID_SKUS } from "@/lib/cosmetics/catalog";
 import { useEffect, useState } from "react";
 import {
   FREE_GRANTS,
@@ -54,13 +56,14 @@ export function Flair({ flair, className }: { flair: SkuId | null | undefined; c
 export function useOwnFlair(): SkuId | null {
   const [flair, setFlair] = useState<SkuId | null>(null);
 
+  const promo = useFreeMonth();
   useEffect(() => {
     let serverOwned: SkuId[] = [];
     let disposed = false;
 
     const recompute = () => {
       const state = loadCosmetics();
-      const owned = new Set<SkuId>([...FREE_GRANTS, ...state.devGrants, ...serverOwned]);
+      const owned = new Set<SkuId>([...FREE_GRANTS, ...state.devGrants, ...serverOwned, ...(promo ? ALL_PAID_SKUS : [])]);
       const resolved = resolveLoadout(state.loadout, owned);
       setFlair(resolved.flair === "flair.none" ? null : resolved.flair);
     };
@@ -77,7 +80,7 @@ export function useOwnFlair(): SkuId | null {
       disposed = true;
       window.removeEventListener("ur:cosmetics-changed", recompute);
     };
-  }, []);
+  }, [promo]);
 
   return flair;
 }
